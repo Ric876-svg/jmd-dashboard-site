@@ -104,3 +104,10 @@ if (currentPage === 'index.html') {
     }
   }
 }
+if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+  const workerUrl = new URL('./sw.js', document.currentScript.src);
+
+  navigator.serviceWorker.register(workerUrl).catch(function (error) {
+    console.error('Offline setup failed:', error);
+  });
+}
