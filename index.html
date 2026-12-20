@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>JMD Spending Dashboard</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --page: #f2f5f0;
+        --ink: #17362e;
+        --muted: #52675f;
+        --green: #176247;
+        --mint: #dff2e7;
+        --line: #d8e3db;
+        --red: #992a3c;
+      }
+
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 1rem/1.5 "Segoe UI", Arial, sans-serif;
+      }
+
+      .wrap {
+        width: min(1100px, calc(100% - 32px));
+        margin-inline: auto;
+      }
+
+      header {
+        padding: 38px 0 48px;
+        background: linear-gradient(115deg, #102f28, #20563f);
+        color: white;
+      }
+
+      .header-content {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: end;
+        gap: 16px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 5vw, 3.3rem);
+        line-height: 1.1;
+        letter-spacing: -0.04em;
+      }
+
+      header p {
+        margin: 6px 0 0;
+        color: #d4e8de;
+      }
+
+      main { padding-bottom: 40px; }
+
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin: -20px 0 18px;
+      }
+
+      .summary > div,
+      .panel {
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: white;
+      }
+
+      .summary > div { padding: 16px; }
+      .summary dt, .muted { color: var(--muted); }
+
+      .summary dd {
+        margin: 4px 0 0;
+        font-size: clamp(1.15rem, 2.8vw, 1.85rem);
+        font-weight: 750;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+      }
+
+      .summary .remaining { background: var(--mint); }
+      .summary .over-budget { background: #fce9ed; color: var(--red); }
+
+      .dashboard {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        align-items: start;
+        gap: 16px;
+      }
+
+      .panel { padding: clamp(16px, 3vw, 24px); }
+      h2 { margin: 0 0 14px; font-size: 1.25rem; }
+      .overview h2:not(:first-child) { margin-top: 24px; }
+
+      label {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 0.9rem;
+        font-weight: 650;
+      }
+
+      input, select, button {
+        min-height: 44px;
+        padding: 8px 12px;
+        border: 1px solid #849d90;
+        border-radius: 8px;
+        background: white;
+        color: var(--ink);
+        font: inherit;
+      }
+
+      input, select { width: 100%; min-width: 0; }
+      button { font-weight: 650; cursor: pointer; }
+      button:hover { background: var(--page); }
+
+      :focus-visible {
+        outline: 3px solid #318967;
+        outline-offset: 3px;
+      }
+
+      #expense-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+
+      .full-width { grid-column: 1 / -1; }
+      .form-actions, .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+      .primary {
+        flex: 1;
+        border-color: var(--green);
+        background: var(--green);
+        color: white;
+      }
+
+      .primary:hover { background: #104631; }
+
+      #expense-list, #category-list {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      #expense-list li {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #f8faf7;
+      }
+
+      .expense-details {
+        flex: 1 1 140px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .expense-details small { display: block; color: var(--muted); }
+      .expense-amount { font-weight: 700; }
+      .row-actions button { font-size: 0.875rem; }
+      .remove-button { color: var(--red); }
+
+      progress {
+        display: block;
+        width: 100%;
+        height: 16px;
+        accent-color: var(--green);
+      }
+
+      #category-list { gap: 12px; }
+
+      .category-heading {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 2px 8px;
+        font-size: 0.9rem;
+      }
+
+      #category-list progress { height: 10px; margin-top: 4px; }
+      #storage-message { color: var(--red); }
+      #storage-message:empty { display: none; }
+
+      @media (max-width: 760px) {
+        .dashboard { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 420px) {
+        .summary, #expense-form { grid-template-columns: 1fr; }
+      }
+      #limit-summary-list {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+#limit-summary-list progress {
+  height: 10px;
+  margin-top: 4px;
+}
+
+.limit-exceeded {
+  color: var(--red);
+}
+
+.limit-exceeded progress {
+  accent-color: var(--red);
+}
+    </style>
+    <link rel="stylesheet" href="./mobile.css">
+  </head>
+
+  <body>
+    <header>
+      <div class="wrap header-content">
+        <div>
+          <h1>JMD Spending Dashboard</h1>
+          <p>Track what comes in, what goes out, and what’s left.</p>
+        </div>
+
+        <div>
+          <label for="budget-month">Budget month</label>
+          <input id="budget-month" type="month" required>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <dl class="summary">
+        <div>
+          <dt>Monthly income</dt>
+          <dd id="summary-income">—</dd>
+        </div>
+        <div>
+          <dt>Total spending</dt>
+          <dd id="summary-spending">—</dd>
+        </div>
+        <div class="remaining" id="remaining-card">
+          <dt>Remaining</dt>
+          <dd id="summary-remaining" aria-live="polite">—</dd>
+        </div>
+      </dl>
+
+      <div class="dashboard">
+        <section class="panel" aria-labelledby="expenses-title">
+          <h2 id="expenses-title">Expenses</h2>
+
+          <form id="expense-form">
+            <div class="full-width">
+              <label for="expense-name">Expense name</label>
+              <input id="expense-name" type="text" maxlength="80" required>
+            </div>
+
+            <div>
+              <label for="expense-amount">Amount (JMD)</label>
+              <input id="expense-amount" type="number" min="0.01" step="0.01" required>
+            </div>
+
+            <div>
+              <label for="expense-category">Category</label>
+              <select id="expense-category">
+                <option>Food</option>
+                <option>Transport</option>
+                <option>Bills</option>
+                <option>Debt</option>
+                <option>Personal</option>
+                <option selected>Other</option>
+              </select>
+            </div>
+
+            <div class="form-actions full-width">
+              <button class="primary" id="save-expense" type="submit">Add expense</button>
+              <button id="cancel-edit" type="button" hidden>Cancel edit</button>
+            </div>
+          </form>
+
+          <p class="muted" id="expenses-empty">Your expenses for this month will appear here.</p>
+          <ul id="expense-list"></ul>
+        </section>
+
+        <section class="panel overview" aria-labelledby="overview-title">
+          <h2 id="overview-title">Budget overview</h2>
+
+          <label for="income">Monthly income (JMD)</label>
+          <input id="income" type="number" min="0" step="0.01">
+
+          <h2>Income used</h2>
+          <p class="muted" id="income-used-text"></p>
+          <progress id="income-used" aria-label="Income used" max="100" value="0"></progress>
+
+          <h2>Spending by category</h2>
+          <p class="muted" id="categories-empty">Add an expense to see the breakdown.</p>
+          <ul id="category-list"></ul>
+
+          <p id="storage-message" role="status"></p>
+        </section>
+      </div>
+      <p><a href="./trends.html">View spending trends →</a></p>
+      <p><a href="./limits.html">Set spending limits →</a></p>
+      <p><a href="./report.html">View monthly report →</a></p>
+      <p><a href="./recurring.html">Manage recurring expenses →</a></p>
+    </main>
+
+    <script>
+      const storageKey = 'jmd-spending-dashboard:v2';
+      const previousStorageKey = 'jmd-spending-dashboard:v1';
+
+      const currency = new Intl.NumberFormat('en-JM', {
+        style: 'currency',
+        currency: 'JMD',
+        currencyDisplay: 'code'
+      });
+
+      const monthInput = document.querySelector('#budget-month');
+      const income = document.querySelector('#income');
+      const form = document.querySelector('#expense-form');
+      const expenseName = document.querySelector('#expense-name');
+      const expenseAmount = document.querySelector('#expense-amount');
+      const expenseCategory = document.querySelector('#expense-category');
+      const saveExpense = document.querySelector('#save-expense');
+      const cancelEdit = document.querySelector('#cancel-edit');
+      const expenseList = document.querySelector('#expense-list');
+      const categoryList = document.querySelector('#category-list');
+      const expensesEmpty = document.querySelector('#expenses-empty');
+      const categoriesEmpty = document.querySelector('#categories-empty');
+      const summaryIncome = document.querySelector('#summary-income');
+      const summarySpending = document.querySelector('#summary-spending');
+      const summaryRemaining = document.querySelector('#summary-remaining');
+      const remainingCard = document.querySelector('#remaining-card');
+      const incomeUsed = document.querySelector('#income-used');
+      const incomeUsedText = document.querySelector('#income-used-text');
+      const storageMessage = document.querySelector('#storage-message');
+
+      const today = new Date();
+      const currentMonth =
+        `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+
+      function loadBudgets() {
+        try {
+          const saved = localStorage.getItem(storageKey);
+          if (saved !== null) {
+            return JSON.parse(saved);
+          }
+
+          const previous = JSON.parse(localStorage.getItem(previousStorageKey) ?? 'null');
+
+          return {
+            selectedMonth: currentMonth,
+            months: previous ? { [currentMonth]: previous } : {}
+          };
+        } catch {
+          storageMessage.textContent = 'Saved data could not be loaded.';
+          return { selectedMonth: currentMonth, months: {} };
+        }
+      }
+
+      const budgets = loadBudgets();
+      let selectedMonth = budgets.selectedMonth;
+      let editingIndex = null;
+
+      function getBudget() {
+        budgets.months[selectedMonth] ??= { income: '', expenses: [] };
+        return budgets.months[selectedMonth];
+      }
+
+      function saveBudgets() {
+        budgets.selectedMonth = selectedMonth;
+
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(budgets));
+          window.dispatchEvent(new Event('budget:updated'));
+          storageMessage.textContent = '';
+        } catch {
+          storageMessage.textContent = 'This browser could not save your changes.';
+        }
+      }
+
+      function money(cents) {
+        return currency.format(cents / 100);
+      }
+
+      function clearForm() {
+        editingIndex = null;
+        form.reset();
+        saveExpense.textContent = 'Add expense';
+        cancelEdit.hidden = true;
+      }
+
+      function makeButton(text, label, onClick) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = text;
+        button.setAttribute('aria-label', label);
+        button.addEventListener('click', onClick);
+        return button;
+      }
+
+      function renderExpenses() {
+        const { expenses } = getBudget();
+
+        expenseList.replaceChildren();
+        expensesEmpty.hidden = expenses.length > 0;
+
+        expenses.forEach(function (expense, index) {
+          const row = document.createElement('li');
+          const details = document.createElement('div');
+          const name = document.createElement('strong');
+          const category = document.createElement('small');
+          const amount = document.createElement('span');
+          const actions = document.createElement('div');
+
+          details.className = 'expense-details';
+          name.textContent = expense.name;
+          category.textContent = expense.category;
+          details.append(name, category);
+
+          amount.className = 'expense-amount';
+          amount.textContent = money(expense.cents);
+          actions.className = 'row-actions';
+
+          const edit = makeButton('Edit', `Edit ${expense.name}`, function () {
+            editingIndex = index;
+            expenseName.value = expense.name;
+            expenseAmount.value = (expense.cents / 100).toFixed(2);
+            expenseCategory.value = expense.category;
+            saveExpense.textContent = 'Save changes';
+            cancelEdit.hidden = false;
+            expenseName.focus();
+          });
+
+          const remove = makeButton('Remove', `Remove ${expense.name}`, function () {
+            expenses.splice(index, 1);
+            clearForm();
+            renderExpenses();
+            updateSummary();
+            saveBudgets();
+            expenseName.focus();
+          });
+
+          remove.className = 'remove-button';
+          actions.append(edit, remove);
+          row.append(details, amount, actions);
+          expenseList.append(row);
+        });
+      }
+
+      function renderCategories(expenses, totalCents) {
+        const totals = new Map();
+
+        for (const expense of expenses) {
+          const subtotal = totals.get(expense.category) ?? 0;
+          totals.set(expense.category, subtotal + expense.cents);
+        }
+
+        categoryList.replaceChildren();
+        categoriesEmpty.hidden = totals.size > 0;
+
+        for (const [category, cents] of [...totals].sort((a, b) => b[1] - a[1])) {
+          const share = (cents / totalCents) * 100;
+          const row = document.createElement('li');
+          const heading = document.createElement('div');
+          const label = document.createElement('span');
+          const amount = document.createElement('span');
+          const bar = document.createElement('progress');
+
+          heading.className = 'category-heading';
+          label.textContent = category;
+          amount.textContent = `${money(cents)} · ${share.toFixed(1)}%`;
+          heading.append(label, amount);
+
+          bar.max = 100;
+          bar.value = share;
+          bar.setAttribute('aria-hidden', 'true');
+
+          row.append(heading, bar);
+          categoryList.append(row);
+        }
+      }
+
+      function updateSummary() {
+        const { expenses } = getBudget();
+        const totalCents = expenses.reduce((sum, expense) => sum + expense.cents, 0);
+        const hasIncome = income.value !== '' && income.validity.valid;
+        const incomeCents = hasIncome ? Math.round(income.valueAsNumber * 100) : 0;
+        const remainingCents = incomeCents - totalCents;
+
+        summaryIncome.textContent = hasIncome ? money(incomeCents) : '—';
+        summarySpending.textContent = money(totalCents);
+        summaryRemaining.textContent = hasIncome ? money(remainingCents) : '—';
+        remainingCard.classList.toggle('over-budget', hasIncome && remainingCents < 0);
+
+        if (incomeCents > 0) {
+          const percent = (totalCents / incomeCents) * 100;
+          incomeUsedText.textContent = `${percent.toFixed(1)}% of income used`;
+          incomeUsed.value = Math.min(percent, 100);
+        } else {
+          incomeUsedText.textContent = 'Enter income above JMD 0 to see the percentage.';
+          incomeUsed.value = 0;
+        }
+
+        renderCategories(expenses, totalCents);
+      }
+
+      function showMonth() {
+        monthInput.value = selectedMonth;
+        income.value = getBudget().income;
+        clearForm();
+        renderExpenses();
+        updateSummary();
+      }
+
+      monthInput.addEventListener('change', function () {
+        if (!monthInput.value || !monthInput.validity.valid) {
+          monthInput.value = selectedMonth;
+          return;
+        }
+
+        selectedMonth = monthInput.value;
+        showMonth();
+        saveBudgets();
+      });
+
+      income.addEventListener('input', function () {
+        getBudget().income = income.value;
+        updateSummary();
+        saveBudgets();
+      });
+
+      cancelEdit.addEventListener('click', function () {
+        clearForm();
+        expenseName.focus();
+      });
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        const name = expenseName.value.trim();
+        if (name === '') {
+          expenseName.value = '';
+          expenseName.reportValidity();
+          return;
+        }
+
+        const expense = {
+          name,
+          cents: Math.round(expenseAmount.valueAsNumber * 100),
+          category: expenseCategory.value
+        };
+
+        const { expenses } = getBudget();
+
+        if (editingIndex === null) {
+          expenses.push(expense);
+        } else {
+                expense.recurringId = expenses[editingIndex].recurringId;
+          expenses[editingIndex] = expense;
+        }
+
+        clearForm();
+        renderExpenses();
+        updateSummary();
+        saveBudgets();
+        expenseName.focus();
+      });
+
+      showMonth();
+    </script>
+        <script type="module" src="./budget-backup.js"></script>
+        <script type="module" src="./limit-summary.js"></script>
+        <script src="./navigation.js" defer></script>
+        <script type="module" src="./copy-budget.js"></script>
+        <script type="module" src="./expense-filters.js"></script>
+  </body>
+</html>

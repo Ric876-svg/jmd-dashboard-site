@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spending Limits | JMD Spending Dashboard</title>
+
+    <style>
+      :root {
+        color-scheme: light;
+        --page: #f2f5f0;
+        --ink: #17362e;
+        --muted: #52675f;
+        --green: #176247;
+        --line: #d8e3db;
+        --red: #992a3c;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 1rem/1.5 "Segoe UI", Arial, sans-serif;
+      }
+
+      .wrap {
+        width: min(960px, calc(100% - 32px));
+        margin-inline: auto;
+      }
+
+      header {
+        padding: 30px 0 48px;
+        background: linear-gradient(115deg, #102f28, #20563f);
+        color: white;
+      }
+
+      header a { color: white; text-underline-offset: 4px; }
+
+      h1 {
+        margin: 14px 0 0;
+        font-size: clamp(2rem, 5vw, 3.3rem);
+        line-height: 1.1;
+      }
+
+      main {
+        margin-top: -20px;
+        margin-bottom: 36px;
+        padding: clamp(16px, 4vw, 28px);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: white;
+      }
+
+      label { display: block; margin-bottom: 4px; font-weight: 650; }
+
+      input, button {
+        min-height: 44px;
+        padding: 8px 12px;
+        border: 1px solid #849d90;
+        border-radius: 8px;
+        background: white;
+        color: var(--ink);
+        font: inherit;
+      }
+
+      input { width: 100%; min-width: 0; }
+
+      #limits-month { max-width: 240px; }
+
+      #limit-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+        gap: 12px;
+        margin: 18px 0;
+      }
+
+      .card {
+        min-width: 0;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--page);
+      }
+
+      .card h2 { margin: 0 0 6px; font-size: 1.1rem; }
+
+      .card p {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .card p.over-limit { color: var(--red); font-weight: 700; }
+
+      button {
+        cursor: pointer;
+        background: var(--green);
+        color: white;
+        font-weight: 650;
+      }
+
+      :focus-visible {
+        outline: 3px solid #318967;
+        outline-offset: 3px;
+      }
+    </style>
+    <link rel="stylesheet" href="./mobile.css"> 
+  </head>
+
+  <body>
+    <header>
+      <div class="wrap">
+        <a href="./index.html">← Back to dashboard</a>
+        <h1>Spending limits</h1>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <label for="limits-month">Budget month</label>
+      <input id="limits-month" type="month" required>
+      <p>Set a limit in JMD. Leave a field blank to remove that category’s limit.</p>
+
+      <form id="limits-form">
+        <div id="limit-cards"></div>
+        <button type="submit">Save limits for this month</button>
+      </form>
+
+      <p id="limits-message" role="status"></p>
+    </main>
+
+    <script>
+      const storageKey = 'jmd-spending-dashboard:v2';
+      const categories = ['Food', 'Transport', 'Bills', 'Debt', 'Personal', 'Other'];
+      const currency = new Intl.NumberFormat('en-JM', {
+        style: 'currency',
+        currency: 'JMD',
+        currencyDisplay: 'code'
+      });
+
+      const monthInput = document.querySelector('#limits-month');
+      const form = document.querySelector('#limits-form');
+      const cards = document.querySelector('#limit-cards');
+      const message = document.querySelector('#limits-message');
+      const today = new Date();
+      const currentMonth =
+        today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
+
+      function readBudgets() {
+        return JSON.parse(localStorage.getItem(storageKey) ?? 'null') ??
+          { selectedMonth: currentMonth, months: {} };
+      }
+
+      function money(cents) {
+        return currency.format(cents / 100);
+      }
+
+      function render() {
+        const data = readBudgets();
+        const budget = data.months[monthInput.value];
+        const spent = new Map();
+
+        for (const expense of budget?.expenses ?? []) {
+          spent.set(expense.category, (spent.get(expense.category) ?? 0) + expense.cents);
+        }
+
+        cards.replaceChildren();
+
+        for (const category of categories) {
+          const limit = budget?.limits?.[category];
+          const spentCents = spent.get(category) ?? 0;
+          const card = document.createElement('section');
+          const title = document.createElement('h2');
+          const comparison = document.createElement('p');
+          const label = document.createElement('label');
+          const input = document.createElement('input');
+
+          card.className = 'card';
+          title.textContent = category;
+          comparison.textContent = money(spentCents) + ' spent';
+
+          if (limit !== undefined) {
+            const left = limit - spentCents;
+            comparison.textContent += left < 0
+              ? ' · ' + money(-left) + ' over'
+              : ' · ' + money(left) + ' left';
+            comparison.classList.toggle('over-limit', left < 0);
+          }
+
+          input.type = 'number';
+          input.id = 'limit-' + category.toLowerCase();
+          input.name = category;
+          input.min = '0';
+          input.step = '0.01';
+          input.value = limit === undefined ? '' : (limit / 100).toFixed(2);
+
+          label.htmlFor = input.id;
+          label.textContent = category + ' limit (JMD)';
+
+          card.append(title, comparison, label, input);
+          cards.append(card);
+        }
+      }
+
+      monthInput.addEventListener('change', function () {
+        if (!monthInput.value) {
+          monthInput.value = currentMonth;
+        }
+
+        message.textContent = '';
+        render();
+      });
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        try {
+          const data = readBudgets();
+          const budget = data.months[monthInput.value] ??= { income: '', expenses: [] };
+          const limits = {};
+
+          for (const [category, value] of new FormData(form)) {
+            if (value !== '') {
+              limits[category] = Math.round(Number(value) * 100);
+            }
+          }
+
+          budget.limits = limits;
+          localStorage.setItem(storageKey, JSON.stringify(data));
+          render();
+          message.textContent = 'Limits saved for ' + monthInput.value + '.';
+        } catch {
+          message.textContent = 'Could not save your limits.';
+        }
+      });
+
+      try {
+        monthInput.value = readBudgets().selectedMonth;
+        render();
+      } catch {
+        message.textContent = 'Could not load your budgets.';
+        form.querySelector('button').disabled = true;
+      }
+    </script>
+    <script src="./navigation.js" defer></script>
+  </body>
+</html>

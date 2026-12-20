@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Recurring Expenses | JMD Spending Dashboard</title>
+
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #17362e;
+        --green: #176247;
+        --line: #d8e3db;
+        --soft: #f2f5f0;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--soft);
+        color: var(--ink);
+        font: 1rem/1.5 "Segoe UI", Arial, sans-serif;
+      }
+
+      .wrap {
+        width: min(820px, calc(100% - 32px));
+        margin-inline: auto;
+      }
+
+      header {
+        padding: 32px 0 48px;
+        background: linear-gradient(115deg, #102f28, #20563f);
+        color: white;
+      }
+
+      header a { color: white; text-underline-offset: 4px; }
+
+      h1 {
+        margin: 12px 0 0;
+        font-size: clamp(2rem, 5vw, 3rem);
+        line-height: 1.15;
+      }
+
+      main {
+        margin-top: -20px;
+        margin-bottom: 36px;
+        padding: clamp(16px, 4vw, 28px);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: white;
+      }
+
+      form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+        gap: 12px;
+      }
+
+      form button { grid-column: 1 / -1; }
+      label { display: block; margin-bottom: 4px; font-weight: 650; }
+
+      input, select, button {
+        min-height: 44px;
+        padding: 8px 12px;
+        border: 1px solid #849d90;
+        border-radius: 8px;
+        background: white;
+        color: var(--ink);
+        font: inherit;
+      }
+
+      input, select { width: 100%; min-width: 0; }
+      button { font-weight: 650; cursor: pointer; }
+
+      .primary {
+        border-color: var(--green);
+        background: var(--green);
+        color: white;
+      }
+
+      :focus-visible {
+        outline: 3px solid #318967;
+        outline-offset: 3px;
+      }
+
+      #recurring-list {
+        display: grid;
+        gap: 8px;
+        padding: 0;
+        list-style: none;
+      }
+
+      #recurring-list li {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--soft);
+      }
+
+      #recurring-list li span {
+        flex: 1 1 180px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      #apply-form {
+        align-items: end;
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+      }
+
+      #apply-form button { grid-column: auto; }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="wrap">
+        <a href="./index.html">← Back to dashboard</a>
+        <h1>Recurring expenses</h1>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <h2>Add a template</h2>
+
+      <form id="template-form">
+        <div>
+          <label for="template-name">Expense name</label>
+          <input id="template-name" type="text" maxlength="80" required>
+        </div>
+
+        <div>
+          <label for="template-amount">Amount (JMD)</label>
+          <input id="template-amount" type="number" min="0.01" step="0.01" required>
+        </div>
+
+        <div>
+          <label for="template-category">Category</label>
+          <select id="template-category">
+            <option>Food</option>
+            <option>Transport</option>
+            <option>Bills</option>
+            <option>Debt</option>
+            <option>Personal</option>
+            <option selected>Other</option>
+          </select>
+        </div>
+
+        <button class="primary" type="submit">Save template</button>
+      </form>
+
+      <h2>Saved templates</h2>
+      <p id="templates-empty">Add a template for an expense you pay regularly.</p>
+      <ul id="recurring-list"></ul>
+
+      <form id="apply-form">
+        <div>
+          <label for="apply-month">Add templates to this month</label>
+          <input id="apply-month" type="month" required>
+        </div>
+
+        <button class="primary" type="submit">Add to month</button>
+      </form>
+
+      <p id="recurring-message" role="status"></p>
+    </main>
+
+    <script>
+      const storageKey = 'jmd-spending-dashboard:v2';
+      const currency = new Intl.NumberFormat('en-JM', {
+        style: 'currency',
+        currency: 'JMD',
+        currencyDisplay: 'code'
+      });
+
+      const templateForm = document.querySelector('#template-form');
+      const nameInput = document.querySelector('#template-name');
+      const amountInput = document.querySelector('#template-amount');
+      const categoryInput = document.querySelector('#template-category');
+      const templateList = document.querySelector('#recurring-list');
+      const empty = document.querySelector('#templates-empty');
+      const applyForm = document.querySelector('#apply-form');
+      const monthInput = document.querySelector('#apply-month');
+      const message = document.querySelector('#recurring-message');
+
+      const today = new Date();
+      const currentMonth =
+        today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
+
+      function readBudgets() {
+        return JSON.parse(localStorage.getItem(storageKey) ?? 'null') ??
+          { selectedMonth: currentMonth, months: {}, recurring: [] };
+      }
+
+      function saveBudgets(data) {
+        localStorage.setItem(storageKey, JSON.stringify(data));
+      }
+
+      function renderTemplates() {
+        const templates = readBudgets().recurring ?? [];
+
+        templateList.replaceChildren();
+        empty.hidden = templates.length > 0;
+
+        for (const template of templates) {
+          const row = document.createElement('li');
+          const details = document.createElement('span');
+          const remove = document.createElement('button');
+
+          details.textContent =
+            template.name + ' · ' + template.category + ' — ' +
+            currency.format(template.cents / 100);
+
+          remove.type = 'button';
+          remove.textContent = 'Remove template';
+          remove.setAttribute('aria-label', 'Remove template for ' + template.name);
+
+          remove.addEventListener('click', function () {
+            try {
+              const data = readBudgets();
+              data.recurring = (data.recurring ?? []).filter(function (item) {
+                return item.id !== template.id;
+              });
+              saveBudgets(data);
+              renderTemplates();
+              message.textContent = 'Template removed. Expenses already added to a month were kept.';
+              nameInput.focus();
+            } catch {
+              message.textContent = 'Could not remove the template.';
+            }
+          });
+
+          row.append(details, remove);
+          templateList.append(row);
+        }
+      }
+
+      templateForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        const name = nameInput.value.trim();
+        if (!name) {
+          nameInput.value = '';
+          nameInput.reportValidity();
+          return;
+        }
+
+        try {
+          const data = readBudgets();
+          data.recurring ??= [];
+
+          data.recurring.push({
+           id: Array.from(crypto.getRandomValues(new Uint8Array(16)), byte =>
+  byte.toString(16).padStart(2, '0')
+).join(''),
+            name,
+            cents: Math.round(amountInput.valueAsNumber * 100),
+            category: categoryInput.value
+          });
+
+          saveBudgets(data);
+          templateForm.reset();
+          nameInput.focus();
+          renderTemplates();
+          message.textContent = 'Recurring template saved.';
+        } catch {
+          message.textContent = 'Could not save the template.';
+        }
+      });
+
+      applyForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        try {
+          const data = readBudgets();
+          const month = monthInput.value;
+          const templates = data.recurring ?? [];
+
+          if (templates.length === 0) {
+            message.textContent = 'Add a template first.';
+            return;
+          }
+
+          const budget = data.months[month] ??= { income: '', expenses: [] };
+          const existingIds = new Set(budget.expenses.map(expense => expense.recurringId));
+
+          const newExpenses = templates
+            .filter(template => !existingIds.has(template.id))
+            .map(function (template) {
+              return {
+                recurringId: template.id,
+                name: template.name,
+                cents: template.cents,
+                category: template.category
+              };
+            });
+
+          if (newExpenses.length === 0) {
+            message.textContent = 'All saved templates are already in this month.';
+            return;
+          }
+
+          budget.expenses.push(...newExpenses);
+          data.selectedMonth = month;
+          saveBudgets(data);
+          message.textContent = newExpenses.length + ' added to ' + month + '.';
+        } catch {
+          message.textContent = 'Could not add templates to this month.';
+        }
+      });
+
+      try {
+        monthInput.value = readBudgets().selectedMonth ?? currentMonth;
+        renderTemplates();
+      } catch {
+        message.textContent = 'Could not load recurring expenses.';
+      }
+    </script>
+    <script src="./navigation.js" defer></script>
+  </body>
+</html>

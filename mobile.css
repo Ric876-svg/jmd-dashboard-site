@@ -1,0 +1,58 @@
+@media screen and (max-width: 600px) {
+  body {
+    padding-inline: 0;
+  }
+
+  .budget-nav-inner {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding-inline: 12px;
+    overflow-x: auto;
+  }
+
+  .budget-nav a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  #expense-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-actions > button,
+  #apply-form > button {
+    flex: 1 1 140px;
+  }
+
+  .row-actions {
+    width: 100%;
+  }
+
+  .row-actions > button {
+    flex: 1;
+  }
+
+  .scroll-table,
+  .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  body:has(#report) > main {
+    width: calc(100% - 24px);
+    margin: 12px auto 24px;
+  }
+
+  .tools {
+    align-items: stretch;
+  }
+
+  .tools > div {
+    flex: 1 1 100%;
+  }
+
+  .tools select {
+    width: 100%;
+  }
+}

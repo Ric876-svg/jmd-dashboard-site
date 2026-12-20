@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spending Trends | JMD Spending Dashboard</title>
+
+    <style>
+      :root {
+        color-scheme: light;
+        --page: #f2f5f0;
+        --ink: #17362e;
+        --muted: #52675f;
+        --green: #176247;
+        --mint: #dff2e7;
+        --line: #d8e3db;
+        --red: #992a3c;
+      }
+
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 1rem/1.5 "Segoe UI", Arial, sans-serif;
+      }
+
+      .wrap {
+        width: min(960px, calc(100% - 32px));
+        margin-inline: auto;
+      }
+
+      header {
+        padding: 30px 0 48px;
+        background: linear-gradient(115deg, #102f28, #20563f);
+        color: white;
+      }
+
+      header a { color: white; text-underline-offset: 4px; }
+
+      h1 {
+        margin: 14px 0 0;
+        font-size: clamp(2rem, 5vw, 3.3rem);
+        line-height: 1.1;
+      }
+
+      main { padding-bottom: 40px; }
+
+      .panel {
+        margin: -20px 0 36px;
+        padding: clamp(16px, 4vw, 28px);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: white;
+      }
+
+      h2 { margin: 0 0 6px; font-size: 1.3rem; }
+      p { color: var(--muted); }
+
+      .scroll-table { overflow-x: auto; }
+
+      table {
+        width: 100%;
+        min-width: 640px;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+
+      th, td {
+        padding: 12px 8px;
+        border-bottom: 1px solid var(--line);
+        text-align: right;
+      }
+
+      th:first-child, td:first-child { text-align: left; }
+      thead { background: var(--mint); }
+
+      progress {
+        display: block;
+        width: 100%;
+        min-width: 90px;
+        height: 14px;
+        accent-color: var(--green);
+      }
+
+      .negative { color: var(--red); font-weight: 700; }
+
+      :focus-visible {
+        outline: 3px solid #318967;
+        outline-offset: 3px;
+      }
+    </style>
+    <link rel="stylesheet" href="./mobile.css">
+  </head>
+
+  <body>
+    <header>
+      <div class="wrap">
+        <a href="./index.html">← Back to dashboard</a>
+        <h1>Spending trends</h1>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="panel" aria-labelledby="comparison-title">
+        <h2 id="comparison-title">Monthly comparison</h2>
+        <p>Up to six recent months with entries. The longest bar marks the highest spending in this view.</p>
+        <p id="trends-message" role="status" hidden></p>
+
+        <div class="scroll-table" id="comparison-table" hidden>
+          <table aria-label="Monthly budget comparison">
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Income</th>
+                <th scope="col">Spending</th>
+                <th scope="col">Remaining</th>
+                <th scope="col">Spending bar</th>
+              </tr>
+            </thead>
+            <tbody id="month-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const table = document.querySelector('#comparison-table');
+      const rows = document.querySelector('#month-rows');
+      const message = document.querySelector('#trends-message');
+
+      const currency = new Intl.NumberFormat('en-JM', {
+        style: 'currency',
+        currency: 'JMD',
+        currencyDisplay: 'code'
+      });
+
+      const monthFormat = new Intl.DateTimeFormat('en-JM', {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC'
+      });
+
+      function money(cents) {
+        return currency.format(cents / 100);
+      }
+
+      function showMessage(text) {
+        message.textContent = text;
+        message.hidden = false;
+      }
+
+      function showTrends() {
+        const saved = JSON.parse(
+          localStorage.getItem('jmd-spending-dashboard:v2') ?? '{}'
+        );
+
+        const months = Object.entries(saved.months ?? {})
+          .filter(function ([, budget]) {
+            return budget.income !== '' || budget.expenses.length > 0;
+          })
+          .sort(function ([monthA], [monthB]) {
+            return monthB.localeCompare(monthA);
+          })
+          .slice(0, 6)
+          .map(function ([month, budget]) {
+            const spent = budget.expenses.reduce(function (total, expense) {
+              return total + expense.cents;
+            }, 0);
+
+            const income = Number(budget.income);
+            const hasIncome = budget.income !== '' && Number.isFinite(income) && income >= 0;
+
+            return {
+              month,
+              spent,
+              income: hasIncome ? Math.round(income * 100) : null
+            };
+          });
+
+        if (months.length === 0) {
+          showMessage('Add income or an expense on the dashboard to see a month here.');
+          return;
+        }
+
+        const greatestSpend = Math.max(1, ...months.map(month => month.spent));
+
+        for (const month of months) {
+          const row = document.createElement('tr');
+          const heading = document.createElement('th');
+          const remaining = month.income === null ? null : month.income - month.spent;
+
+          heading.scope = 'row';
+          heading.textContent = monthFormat.format(new Date(month.month + '-01T00:00:00Z'));
+          row.append(heading);
+
+          const amounts = [month.income, month.spent, remaining];
+
+          for (const cents of amounts) {
+            const cell = document.createElement('td');
+            cell.textContent = cents === null ? '—' : money(cents);
+            cell.classList.toggle('negative', cents !== null && cents < 0);
+            row.append(cell);
+          }
+
+          const chartCell = document.createElement('td');
+          const bar = document.createElement('progress');
+          bar.max = greatestSpend;
+          bar.value = month.spent;
+          bar.setAttribute('aria-hidden', 'true');
+          chartCell.append(bar);
+          row.append(chartCell);
+          rows.append(row);
+        }
+
+        table.hidden = false;
+      }
+
+      try {
+        showTrends();
+      } catch {
+        showMessage('Could not load the saved budgets.');
+      }
+    </script>
+    <script src="./navigation.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Monthly Report | JMD Spending Dashboard</title>
+
+    <style>
+      :root {
+        color-scheme: light;
+        --page: #f2f5f0;
+        --ink: #17362e;
+        --green: #176247;
+        --line: #d8e3db;
+        --red: #992a3c;
+      }
+
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+
+      body {
+        margin: 0;
+        padding: clamp(12px, 4vw, 40px);
+        background: var(--page);
+        color: var(--ink);
+        font: 1rem/1.5 "Segoe UI", Arial, sans-serif;
+      }
+
+      main {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: clamp(16px, 4vw, 32px);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: white;
+      }
+
+      a { color: var(--green); text-underline-offset: 4px; }
+
+      h1 {
+        margin: 12px 0 4px;
+        font-size: clamp(1.8rem, 5vw, 2.8rem);
+        line-height: 1.15;
+      }
+
+      .tools {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 12px;
+        margin: 20px 0;
+      }
+
+      label { display: block; margin-bottom: 4px; font-weight: 650; }
+
+      select, button {
+        min-height: 44px;
+        padding: 8px 12px;
+        border: 1px solid #849d90;
+        border-radius: 8px;
+        font: inherit;
+      }
+
+      button {
+        background: var(--green);
+        color: white;
+        font-weight: 650;
+        cursor: pointer;
+      }
+
+      dl {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+        gap: 12px;
+      }
+
+      dl div {
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      dd {
+        margin: 3px 0 0;
+        font-weight: 750;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .negative { color: var(--red); }
+      .table-scroll { overflow-x: auto; }
+
+      table {
+        width: 100%;
+        min-width: 340px;
+        border-collapse: collapse;
+      }
+
+      th, td {
+        padding: 8px 6px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        overflow-wrap: anywhere;
+      }
+
+      th:last-child, td:last-child {
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--green);
+        outline-offset: 3px;
+      }
+
+      @media print {
+        body { padding: 0; background: white; }
+        main { padding: 0; border: 0; }
+        nav, .tools { display: none; }
+        .table-scroll { overflow: visible; }
+        table { min-width: 0; }
+        tr { break-inside: avoid; }
+      }
+    </style>
+    <link rel="stylesheet" href="./mobile.css">    
+  </head>
+
+  <body>
+    <main>
+      <nav><a href="./index.html">← Back to dashboard</a></nav>
+      <h1>Monthly spending report</h1>
+      <p id="report-message" role="status" hidden></p>
+
+      <div class="tools" id="report-tools" hidden>
+        <div>
+          <label for="report-month">Report month</label>
+          <select id="report-month"></select>
+        </div>
+        <button type="button" id="print-report">Print or save PDF</button>
+      </div>
+
+      <article id="report" hidden>
+        <h2 id="month-title"></h2>
+
+        <dl>
+          <div>
+            <dt>Income</dt>
+            <dd id="report-income"></dd>
+          </div>
+          <div>
+            <dt>Spending</dt>
+            <dd id="report-spending"></dd>
+          </div>
+          <div>
+            <dt>Remaining</dt>
+            <dd id="report-remaining"></dd>
+          </div>
+        </dl>
+
+        <h2>Expenses</h2>
+        <p id="no-expenses" hidden>No expenses saved for this month.</p>
+
+        <div class="table-scroll" id="report-table" hidden>
+          <table aria-label="Expenses for the selected month">
+            <thead>
+              <tr>
+                <th scope="col">Expense</th>
+                <th scope="col">Category</th>
+                <th scope="col">Amount (JMD)</th>
+              </tr>
+            </thead>
+            <tbody id="report-rows"></tbody>
+          </table>
+        </div>
+      </article>
+    </main>
+
+    <script>
+      const monthInput = document.querySelector('#report-month');
+      const reportIncome = document.querySelector('#report-income');
+      const reportSpending = document.querySelector('#report-spending');
+      const reportRemaining = document.querySelector('#report-remaining');
+      const reportRows = document.querySelector('#report-rows');
+      const reportTable = document.querySelector('#report-table');
+      const noExpenses = document.querySelector('#no-expenses');
+      const message = document.querySelector('#report-message');
+
+      const currency = new Intl.NumberFormat('en-JM', {
+        style: 'currency',
+        currency: 'JMD',
+        currencyDisplay: 'code'
+      });
+
+      const monthFormat = new Intl.DateTimeFormat('en-JM', {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC'
+      });
+
+      function monthName(month) {
+        return monthFormat.format(new Date(month + '-01T00:00:00Z'));
+      }
+
+      function money(cents) {
+        return currency.format(cents / 100);
+      }
+
+      function renderMonth(budget) {
+        const expenses = budget.expenses;
+        const spending = expenses.reduce((total, expense) => total + expense.cents, 0);
+        const income = Number(budget.income);
+        const hasIncome = budget.income !== '' && Number.isFinite(income) && income >= 0;
+        const incomeCents = hasIncome ? Math.round(income * 100) : 0;
+        const remaining = incomeCents - spending;
+
+        document.querySelector('#month-title').textContent = monthName(monthInput.value);
+        reportIncome.textContent = hasIncome ? money(incomeCents) : '—';
+        reportSpending.textContent = money(spending);
+        reportRemaining.textContent = hasIncome ? money(remaining) : '—';
+        reportRemaining.classList.toggle('negative', hasIncome && remaining < 0);
+
+        reportRows.replaceChildren();
+        reportTable.hidden = expenses.length === 0;
+        noExpenses.hidden = expenses.length > 0;
+
+        for (const expense of expenses) {
+          const row = document.createElement('tr');
+
+          for (const value of [expense.name, expense.category, money(expense.cents)]) {
+            const cell = document.createElement('td');
+            cell.textContent = value;
+            row.append(cell);
+          }
+
+          reportRows.append(row);
+        }
+      }
+
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem('jmd-spending-dashboard:v2') ?? '{}'
+        );
+        const months = saved.months ?? {};
+        const available = Object.keys(months).filter(function (key) {
+          return months[key].income !== '' || months[key].expenses.length > 0;
+        }).sort().reverse();
+
+        if (available.length === 0) {
+          message.textContent = 'Add income or an expense on the dashboard first.';
+          message.hidden = false;
+        } else {
+          for (const key of available) {
+            monthInput.add(new Option(monthName(key), key));
+          }
+
+          if (available.includes(saved.selectedMonth)) {
+            monthInput.value = saved.selectedMonth;
+          }
+
+          monthInput.addEventListener('change', function () {
+            renderMonth(months[monthInput.value]);
+          });
+
+          document.querySelector('#print-report').addEventListener('click', function () {
+            window.print();
+          });
+
+          renderMonth(months[monthInput.value]);
+          document.querySelector('#report-tools').hidden = false;
+          document.querySelector('#report').hidden = false;
+        }
+      } catch {
+        message.textContent = 'Could not load the saved budgets.';
+        message.hidden = false;
+      }
+    </script>
+    <script src="./navigation.js" defer></script>
+    <script type="module" src="./report-export.js"></script>
+  </body>
+</html>
