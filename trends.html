@@ -59,6 +59,23 @@
       h2 { margin: 0 0 6px; font-size: 1.3rem; }
       p { color: var(--muted); }
 
+      .spending-chart {
+        margin: 20px 0;
+        padding: clamp(10px, 3vw, 20px);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+
+      .spending-chart figcaption {
+        margin-bottom: 8px;
+        font-weight: 650;
+      }
+
+      .chart-canvas {
+        position: relative;
+        height: clamp(220px, 46vw, 320px);
+      }
+
       .scroll-table { overflow-x: auto; }
 
       table {
@@ -109,6 +126,13 @@
         <p>Up to six recent months with entries. The longest bar marks the highest spending in this view.</p>
         <p id="trends-message" role="status" hidden></p>
 
+        <figure class="spending-chart" id="spending-chart" hidden>
+          <figcaption>Monthly spending (JMD)</figcaption>
+          <div class="chart-canvas">
+            <canvas role="img" aria-label="Monthly spending bar chart. Exact values are in the table below."></canvas>
+          </div>
+        </figure>
+
         <div class="scroll-table" id="comparison-table" hidden>
           <table aria-label="Monthly budget comparison">
             <thead>
@@ -150,6 +174,96 @@
       function showMessage(text) {
         message.textContent = text;
         message.hidden = false;
+      }
+
+      function showSpendingChart(months) {
+        if (typeof window.Chart !== 'function') {
+          return;
+        }
+
+        const figure = document.querySelector('#spending-chart');
+        const chartMonths = [...months].reverse();
+        const shortMonth = new Intl.DateTimeFormat('en-JM', { month: 'short', timeZone: 'UTC' });
+        const axisNumber = new Intl.NumberFormat('en-JM', {
+          notation: 'compact',
+          maximumFractionDigits: 2
+        });
+        const labels = chartMonths.map(function ({ month }) {
+          const date = new Date(month + '-01T00:00:00Z');
+          return [shortMonth.format(date), month.slice(0, 4)];
+        });
+
+        figure.hidden = false;
+
+        try {
+          const chart = new window.Chart(figure.querySelector('canvas'), {
+            type: 'bar',
+            data: {
+              labels,
+              datasets: [{
+                label: 'Spending',
+                data: chartMonths.map(month => month.spent),
+                borderRadius: 5,
+                maxBarThickness: 56
+              }]
+            },
+            options: {
+              maintainAspectRatio: false,
+              animation: false,
+              interaction: { mode: 'index', axis: 'x', intersect: false },
+              scales: {
+                x: { grid: { display: false }, ticks: { autoSkip: false } },
+                y: {
+                  beginAtZero: true,
+                  suggestedMax: Math.max(...chartMonths.map(month => month.spent)) || 100,
+                  ticks: {
+                    precision: 0,
+                    callback: value => axisNumber.format(value / 100)
+                  }
+                }
+              },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  displayColors: false,
+                  callbacks: {
+                    title: items => monthFormat.format(
+                      new Date(chartMonths[items[0].dataIndex].month + '-01T00:00:00Z')
+                    ),
+                    label: item => 'Spending: ' + money(item.raw)
+                  }
+                }
+              }
+            }
+          });
+
+          function applyChartTheme() {
+            const styles = getComputedStyle(document.documentElement);
+            const ink = styles.getPropertyValue('--ink').trim();
+            const muted = styles.getPropertyValue('--muted').trim();
+            const line = styles.getPropertyValue('--line').trim();
+            const dataset = chart.data.datasets[0];
+
+            dataset.backgroundColor = styles.getPropertyValue('--green').trim();
+            dataset.hoverBackgroundColor = ink;
+
+            chart.options.scales.x.ticks.color = muted;
+            chart.options.scales.y.ticks.color = muted;
+            chart.options.scales.y.grid.color = line;
+            chart.options.scales.x.border.color = line;
+            chart.options.scales.y.border.color = line;
+            chart.update('none');
+          }
+
+          applyChartTheme();
+          new MutationObserver(applyChartTheme).observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['data-theme']
+          });
+        } catch (error) {
+          figure.hidden = true;
+          console.warn('Could not draw the spending chart:', error);
+        }
       }
 
       function showTrends() {
@@ -216,14 +330,18 @@
         }
 
         table.hidden = false;
+        showSpendingChart(months);
       }
 
-      try {
-        showTrends();
-      } catch {
-        showMessage('Could not load the saved budgets.');
-      }
+      document.addEventListener('DOMContentLoaded', function () {
+        try {
+          showTrends();
+        } catch {
+          showMessage('Could not load the saved budgets.');
+        }
+      });
     </script>
+    <script src="./vendor/chart.umd.min.js" defer></script>
     <script src="./navigation.js" defer></script>
   </body>
 </html>

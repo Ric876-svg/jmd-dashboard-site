@@ -1,11 +1,12 @@
 const scope = self.registration.scope;
 const cachePrefix = 'jmd-spending-dashboard:' + scope + ':';
-const cacheName = cachePrefix + 'v2';
+const cacheName = cachePrefix + 'v3';
 
 const appFiles = [
   './',
   './index.html',
   './trends.html',
+  './vendor/chart.umd.min.js',
   './limits.html',
   './report.html',
   './recurring.html',
