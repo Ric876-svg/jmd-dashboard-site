@@ -1,0 +1,57 @@
+
+/* Shared debt and savings planning panels. */
+.budget-goals main { display:grid; gap:18px; }
+.budget-goals .goal-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0; }
+.budget-goals .goal-summary > div { min-width:0; padding:clamp(12px,2vw,20px); border:1px solid var(--edge); border-radius:14px; background:var(--surface); }
+.budget-goals .goal-summary dt { color:var(--muted); font-size:.83rem; font-weight:650; }
+.budget-goals .goal-summary dd { margin:.4rem 0 0; font-size:clamp(1rem,2vw,1.55rem); font-weight:750; overflow-wrap:anywhere; }
+.budget-goals .goal-summary > div:first-child { background:var(--mint); }
+.budget-goals h2 { margin-top:0; }
+.budget-goals .goal-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.budget-goals .goal-list { display:grid; gap:12px; }
+.budget-goals .goal-card { display:grid; gap:12px; border:1px solid var(--edge); background:var(--surface); border-radius:14px; padding:16px; min-width:0; }
+.budget-goals .goal-card h3 { margin:0; overflow-wrap:anywhere; }
+.budget-goals .goal-heading { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:6px; }
+.budget-goals .goal-tag { font-size:.8rem; border-radius:999px; background:var(--mint); padding:4px 10px; font-weight:700; }
+.budget-goals .goal-tag.overdue { color:#a22c40; background:#ffe4e9; }
+:root[data-theme="dark"] .budget-goals .goal-tag.overdue { color:#ffb5c2; background:#49252c; }
+.budget-goals .goal-amounts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; }
+.budget-goals .goal-amounts dt,.budget-goals .goal-muted { color:var(--muted); font-size:.85rem; }
+.budget-goals .goal-amounts dd { margin:3px 0 0; font-weight:700; overflow-wrap:anywhere; }
+.budget-goals .goal-progress { display:grid; gap:4px; }
+.budget-goals progress { width:100%; height:12px; border:0; border-radius:999px; overflow:hidden; appearance:none; color:var(--green); background:var(--soft); }
+.budget-goals progress::-webkit-progress-bar { background:var(--soft); border-radius:999px; }
+.budget-goals progress::-webkit-progress-value { background:var(--green); border-radius:999px; }
+.budget-goals progress::-moz-progress-bar { background:var(--green); border-radius:999px; }
+.budget-goals .goal-actions,.budget-goals .goal-form-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.budget-goals .goal-form-actions { grid-column:1/-1; }
+.budget-goals .goal-record { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:end; }
+.budget-goals .goal-history { border-top:1px solid var(--edge); padding-top:8px; }
+.budget-goals .goal-history summary { cursor:pointer; font-weight:650; }
+.budget-goals .goal-history p { margin:.5rem 0 0; font-size:.85rem; }
+.budget-goals .goal-history ul { margin-top:8px; padding-left:20px; }
+.budget-goals .goal-history li { margin:4px 0; overflow-wrap:anywhere; }
+.budget-goals .goal-help { font-size:.9rem; color:var(--muted); margin:.5rem 0 1rem; }
+.budget-goals .goal-empty { margin:0; color:var(--muted); }
+.budget-goals .goal-message { min-height:1.5em; margin:.5rem 0 0; font-weight:650; }
+.budget-goals .goal-message[data-error="true"] { color:#a22c40; }
+:root[data-theme="dark"] .budget-goals .goal-message[data-error="true"] { color:#ffb5c2; }
+.budget-goals [hidden] { display:none !important; }
+.budget-goals .goal-card label,.budget-goals .goal-form label { display:block; font-size:.86rem; font-weight:650; margin-bottom:4px; }
+.budget-goals .goal-form input,.budget-goals .goal-record input { width:100%; min-width:0; }
+@media(max-width:600px) {
+ .budget-goals main{gap:12px;}
+ .budget-goals .goal-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+ .budget-goals .goal-summary > div:first-child{grid-column:1/-1;}
+ .budget-goals .goal-form {grid-template-columns:minmax(0,1fr);gap:10px;}
+ .budget-goals .goal-card{padding:12px}
+ .budget-goals .goal-record {grid-template-columns:minmax(0,1fr);}
+}
+
+@media screen {
+ .budget-subpage.budget-goals main {background:transparent;border:0;box-shadow:none;padding:0;}
+ .budget-subpage.budget-goals .panel {margin-bottom:0;min-width:0;}
+ .budget-goals .goal-form > div,.budget-goals .goal-record > div {min-width:0;}
+ .budget-goals .goal-form input[type="date"] {display:block;min-inline-size:0;max-inline-size:100%;font-size:1rem;}
+ .budget-goals .goal-form input[type="date"]::-webkit-date-and-time-value {min-width:0;margin:0;text-align:left;}
+}

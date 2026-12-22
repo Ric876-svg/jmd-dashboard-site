@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bills Calendar | JMD Spending Dashboard</title>
+<link rel="stylesheet" href="./mobile.css"><link rel="stylesheet" href="./bills.css">
+<script src="./appearance.js"></script></head>
+<body class="budget-subpage budget-bills">
+<header><div class="wrap header-content"><div><p class="eyebrow">Personal finance / JMD</p><h1>Bills calendar</h1><p>Plan payments ahead of time and track what's been paid.</p></div>
+<div class="theme-control"><label for="theme-toggle">Appearance</label><select id="theme-toggle"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></header>
+<main class="wrap">
+<section class="bill-summary" aria-label="Monthly bill summary">
+<div class="bill-stat"><span>Due this month</span><strong id="bill-due">JMD 0.00</strong></div>
+<div class="bill-stat"><span>Paid this month</span><strong id="bill-paid">JMD 0.00</strong></div>
+<div class="bill-stat"><span>Outstanding this month</span><strong id="bill-outstanding">JMD 0.00</strong></div>
+<div class="bill-stat overdue"><span>All overdue bills</span><strong id="bill-overdue">JMD 0.00</strong></div>
+</section>
+<section class="bill-panel" aria-labelledby="bill-progress-title">
+<h2 id="bill-progress-title">Monthly payment progress</h2><p id="bill-progress-text">No bills scheduled</p><progress id="bill-progress" max="100" value="0" aria-label="Monthly bill payment progress"></progress></section>
+<div class="bill-layout"><section class="bill-panel" aria-labelledby="calendar-heading">
+<div class="bill-toolbar"><div><h2 id="calendar-heading">Payment calendar</h2><label for="bill-month">Month</label></div><input id="bill-month" type="month" required></div>
+<div id="bill-calendar" class="bill-calendar" aria-label="Calendar; numbered indicators show scheduled bills"></div>
+<p class="bill-note">A colored count indicates bills due that day. Select a date to start a new bill.</p></section>
+<section class="bill-panel" aria-labelledby="bill-form-title"><h2 id="bill-form-title">Schedule a bill</h2>
+<form id="bill-form"><div><label for="bill-name">Bill name</label><input id="bill-name" type="text" maxlength="80" required placeholder="e.g. Internet"></div><div><label for="bill-amount">Amount (JMD)</label><input id="bill-amount" type="number" min="0.01" max="999999999" step="0.01" required></div><div><label for="bill-date">Due date</label><input id="bill-date" type="date" required></div><div class="bill-actions"><button class="primary" type="submit" id="bill-save">Add bill</button><button type="button" id="bill-cancel" hidden>Cancel edit</button></div></form>
+<p class="bill-note">Paid status tracks the bill only. Log actual spending separately on the Dashboard, once, to avoid duplicates.</p>
+</section></div>
+<section class="bill-panel" aria-labelledby="bill-list-heading"><div class="bill-toolbar"><div><h2 id="bill-list-heading">Scheduled payments</h2><label for="bill-filter">Show</label></div><select id="bill-filter"><option value="month">Selected month</option><option value="overdue">All overdue bills</option><option value="all">All bills</option></select></div><p id="bill-empty">No bills scheduled for this view.</p><ul id="bill-list"></ul></section>
+<p id="bill-message" role="status" aria-live="polite"></p>
+</main><script src="./bills.js" defer></script><script src="./navigation.js" defer></script></body></html>

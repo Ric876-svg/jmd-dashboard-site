@@ -104,6 +104,38 @@
 
       .negative { color: var(--red); font-weight: 700; }
 
+      .insight-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+        gap: 12px;
+        margin: 16px 0;
+      }
+      .insight-card {
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px;
+        background: var(--page);
+      }
+      .insight-card h3, .budget-alert h3 { font-size: .95rem; margin: 0 0 8px; }
+      .insight-value { font-size: clamp(1.1rem, 3vw, 1.45rem); font-weight: 750; overflow-wrap: anywhere; }
+      .insight-note { margin: 6px 0 0; font-size: .85rem; }
+      .insight-month-label { display: block; margin-top: 16px; font-weight: 650; }
+      #insight-month { min-width: 0; max-width: 240px; }
+      .budget-alert-list { list-style: none; display: grid; gap: 8px; padding: 0; margin: 12px 0 0; }
+      .budget-alert { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--page); }
+      .budget-alert.is-over { border-left: 4px solid var(--red); }
+      .budget-alert.is-near { border-left: 4px solid #c48929; }
+      .budget-alert p { margin: 0; font-size: .9rem; }
+      .budget-alert.is-over h3 { color: var(--red); }
+      .budget-alert.is-near h3 { color: #8b5d0c; }
+      [data-theme="dark"] .budget-alert.is-near h3 { color: #ffd28b; }
+      .comparison-note { font-size: .86rem; }
+      @media (max-width: 600px) {
+        .insight-grid { gap: 8px; margin: 12px 0; }
+        .insight-card { padding: 12px; }
+      }
+
       :focus-visible {
         outline: 3px solid #318967;
         outline-offset: 3px;
@@ -129,15 +161,43 @@
     </header>
 
     <main class="wrap">
+      <section class="panel" aria-labelledby="insight-title">
+        <h2 id="insight-title">Budget insights</h2>
+        <p>Review what you have logged, your income and your category limits.</p>
+        <label for="insight-month" class="insight-month-label">Review month</label>
+        <input id="insight-month" type="month">
+        <div id="insight-grid" class="insight-grid">
+          <article class="insight-card">
+            <h3>Logged spending</h3>
+            <div class="insight-value" id="insight-spent">—</div>
+            <p class="insight-note" id="insight-spent-note">Selected month</p>
+          </article>
+          <article class="insight-card">
+            <h3>Income remaining</h3>
+            <div class="insight-value" id="insight-remaining">—</div>
+            <p class="insight-note" id="insight-remaining-note">Income minus logged expenses, not cash balance.</p>
+          </article>
+          <article class="insight-card">
+            <h3>Change vs prior month</h3>
+            <div class="insight-value" id="insight-change">—</div>
+            <p class="insight-note" id="insight-change-note">Based on logged spending only.</p>
+          </article>
+        </div>
+        <h3>Spending alerts</h3>
+        <p id="alert-summary" role="status" aria-live="polite"></p>
+        <ul class="budget-alert-list" id="budget-alerts" aria-label="Spending alerts"></ul>
+        <p class="comparison-note">Alerts use your saved income and category targets. Update targets on the <a href="./limits.html">Spending targets</a> tab.</p>
+      </section>
+
       <section class="panel" aria-labelledby="comparison-title">
         <h2 id="comparison-title">Monthly comparison</h2>
-        <p>Up to six recent months with entries. The longest bar marks the highest spending in this view.</p>
+        <p>Up to six recent months with entries. Months without entries are omitted; a current month may be incomplete.</p>
         <p id="trends-message" role="status" hidden></p>
 
         <figure class="spending-chart" id="spending-chart" hidden>
           <figcaption>Monthly spending (JMD)</figcaption>
           <div class="chart-canvas">
-            <canvas role="img" aria-label="Monthly spending bar chart. Exact values are in the table below."></canvas>
+            <canvas role="img" aria-label="Monthly spending line chart. Exact values are in the table below."></canvas>
           </div>
         </figure>
 
@@ -205,7 +265,7 @@
 
         try {
           const chart = new window.Chart(figure.querySelector('canvas'), {
-            type: 'bar',
+            type: 'line',
             data: {
               labels,
               datasets: [{
@@ -252,8 +312,12 @@
             const line = styles.getPropertyValue('--line').trim();
             const dataset = chart.data.datasets[0];
 
-            dataset.backgroundColor = styles.getPropertyValue('--green').trim();
-            dataset.hoverBackgroundColor = ink;
+            const green = styles.getPropertyValue('--green').trim();
+            dataset.borderColor = green;
+            dataset.backgroundColor = /^#[0-9a-f]{6}$/i.test(green) ? green + '22' : 'rgba(84, 220, 160, .14)';
+            dataset.pointBackgroundColor = green;
+            dataset.pointBorderColor = green;
+            dataset.pointHoverBackgroundColor = ink;
 
             chart.options.scales.x.ticks.color = muted;
             chart.options.scales.y.ticks.color = muted;
@@ -274,32 +338,149 @@
         }
       }
 
+      const monthSelector = document.getElementById('insight-month');
+      const alertList = document.getElementById('budget-alerts');
+      const alertSummary = document.getElementById('alert-summary');
+      const monthPattern = /^\d{4}-(0[1-9]|1[0-2])$/;
+      const categories = ['Food', 'Transport', 'Bills', 'Debt', 'Personal', 'Other'];
+
+      function currentMonthKey() {
+        const now = new Date();
+        return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+      }
+
+      function previousMonthKey(month) {
+        const [year, number] = month.split('-').map(Number);
+        return number === 1
+          ? String(year - 1).padStart(4, '0') + '-12'
+          : String(year).padStart(4, '0') + '-' + String(number - 1).padStart(2, '0');
+      }
+
+      function recordOf(budget) {
+        const expenses = Array.isArray(budget?.expenses)
+          ? budget.expenses.filter(item => Number.isSafeInteger(item?.cents) && item.cents > 0)
+          : [];
+        const totals = new Map();
+        for (const item of expenses) {
+          totals.set(item.category, (totals.get(item.category) ?? 0) + item.cents);
+        }
+        const income = typeof budget?.income === 'string' && budget.income.trim() !== ''
+          ? Math.round(Number(budget.income) * 100) : NaN;
+        return {
+          expenses, totals,
+          spending: expenses.reduce((sum, item) => sum + item.cents, 0),
+          income: Number.isSafeInteger(income) && income >= 0 ? income : null,
+          limits: Object.entries(budget?.limits ?? {}).filter(([category, value]) =>
+            categories.includes(category) && Number.isSafeInteger(value) && value >= 0)
+        };
+      }
+
+      function hasEntries(record) {
+        return record.income !== null || record.expenses.length > 0;
+      }
+
+      function readSaved() {
+        return JSON.parse(localStorage.getItem('jmd-spending-dashboard:v2') ?? '{}') ?? {};
+      }
+
+      function buildAlerts(record) {
+        const results = [];
+        if (record.income !== null && record.spending > record.income) {
+          results.push({
+            kind: 'over', title: 'Spending exceeds income',
+            detail: money(record.spending - record.income) + ' over entered income.'
+          });
+        }
+        for (const [category, limit] of record.limits) {
+          const spent = record.totals.get(category) ?? 0;
+          if (spent > limit) {
+            results.push({
+              kind: 'over', title: category + ' target exceeded',
+              detail: money(spent - limit) + ' over your ' + money(limit) + ' target.'
+            });
+          } else if (limit > 0 && spent / limit >= 0.8) {
+            results.push({
+              kind: 'near', title: spent === limit ? category + ' target reached' : category + ' nearing target',
+              detail: Math.round(spent / limit * 100) + '% used · ' + money(limit - spent) + ' left.'
+            });
+          }
+        }
+        return results.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'over' ? -1 : 1));
+      }
+
+      function setInsight(id, value, note, negative = false) {
+        const element = document.getElementById(id);
+        element.textContent = value;
+        element.classList.toggle('negative', negative);
+        document.getElementById(id + '-note').textContent = note;
+      }
+
+      function renderInsights(saved, month) {
+        const record = recordOf(saved.months?.[month]);
+        const prior = recordOf(saved.months?.[previousMonthKey(month)]);
+        const logged = hasEntries(record);
+        setInsight('insight-spent', logged ? money(record.spending) : '—',
+          logged ? record.expenses.length + ' logged expense' + (record.expenses.length === 1 ? '' : 's') : 'No income or expenses logged.');
+        setInsight('insight-remaining', record.income === null ? '—' : money(record.income - record.spending),
+          record.income === null ? 'Enter monthly income to calculate remaining.' : 'Income minus logged expenses, not cash balance.',
+          record.income !== null && record.spending > record.income);
+        if (logged && hasEntries(prior)) {
+          const difference = record.spending - prior.spending;
+          const amount = (difference > 0 ? '+' : difference < 0 ? '−' : '') + money(Math.abs(difference));
+          const percent = prior.spending > 0
+            ? ' (' + (difference > 0 ? '+' : difference < 0 ? '−' : '') + (Math.abs(difference) / prior.spending * 100).toFixed(1) + '%)'
+            : '';
+          setInsight('insight-change', amount,
+            'Prior month: ' + money(prior.spending) + percent + '. Unfinished months may differ.');
+        } else {
+          setInsight('insight-change', '—', 'Log both months to compare spending.');
+        }
+        alertList.replaceChildren();
+        const alerts = buildAlerts(record);
+        for (const alert of alerts) {
+          const row = document.createElement('li');
+          row.className = 'budget-alert is-' + alert.kind;
+          const title = document.createElement('h3');
+          title.textContent = alert.title;
+          const detail = document.createElement('p');
+          detail.textContent = alert.detail;
+          row.append(title, detail);
+          alertList.append(row);
+        }
+        const overCount = alerts.filter(alert => alert.kind === 'over').length;
+        const nearCount = alerts.length - overCount;
+        alertSummary.textContent = alerts.length
+          ? overCount + ' over budget · ' + nearCount + ' at or near target (80%+).'
+          : record.income === null && record.limits.length === 0
+            ? 'Enter income or category targets to enable alerts.'
+            : 'No overspending or targets at 80% or above in this month’s logged data.';
+      }
+
+      function showInsights() {
+        const saved = readSaved();
+        if (!monthPattern.test(monthSelector.value)) {
+          monthSelector.value = monthPattern.test(saved.selectedMonth) ? saved.selectedMonth : currentMonthKey();
+        }
+        renderInsights(saved, monthSelector.value);
+      }
+
+      monthSelector.addEventListener('change', function () {
+        try { showInsights(); }
+        catch { alertSummary.textContent = 'Could not load budget insights.'; }
+      });
+
       function showTrends() {
-        const saved = JSON.parse(
-          localStorage.getItem('jmd-spending-dashboard:v2') ?? '{}'
-        );
+        const saved = readSaved();
 
         const months = Object.entries(saved.months ?? {})
-          .filter(function ([, budget]) {
-            return budget.income !== '' || budget.expenses.length > 0;
-          })
+          .filter(([month, budget]) => monthPattern.test(month) && hasEntries(recordOf(budget)))
           .sort(function ([monthA], [monthB]) {
             return monthB.localeCompare(monthA);
           })
           .slice(0, 6)
           .map(function ([month, budget]) {
-            const spent = budget.expenses.reduce(function (total, expense) {
-              return total + expense.cents;
-            }, 0);
-
-            const income = Number(budget.income);
-            const hasIncome = budget.income !== '' && Number.isFinite(income) && income >= 0;
-
-            return {
-              month,
-              spent,
-              income: hasIncome ? Math.round(income * 100) : null
-            };
+            const record = recordOf(budget);
+            return { month, spent: record.spending, income: record.income };
           });
 
         if (months.length === 0) {
@@ -342,6 +523,8 @@
       }
 
       document.addEventListener('DOMContentLoaded', function () {
+        try { showInsights(); }
+        catch { alertSummary.textContent = 'Could not load budget insights.'; }
         try {
           showTrends();
         } catch {

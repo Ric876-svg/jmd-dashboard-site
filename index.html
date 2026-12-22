@@ -772,7 +772,11 @@
         budgets.selectedMonth = selectedMonth;
 
         try {
-          localStorage.setItem(storageKey, JSON.stringify(budgets));
+          const current = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
+          // Preserve planning records and other top-level data updated from another tab.
+          localStorage.setItem(storageKey, JSON.stringify({
+            ...budgets, ...current, selectedMonth: budgets.selectedMonth, months: budgets.months
+          }));
           window.dispatchEvent(new Event('budget:updated'));
           storageMessage.textContent = '';
         } catch {
