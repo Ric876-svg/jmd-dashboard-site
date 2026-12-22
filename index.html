@@ -249,6 +249,50 @@
   background: #dff2e7;
   color: #102f28;
 }
+.summary > div {
+  padding: 18px 20px;
+  box-shadow: 0 8px 24px #17362e0d;
+}
+
+.summary .remaining {
+  border-color: #176247;
+  background: #176247;
+  color: white;
+}
+
+.summary .remaining dt {
+  color: #e0f4e9;
+}
+
+.summary .remaining dd {
+  font-size: clamp(1.5rem, 3.3vw, 2.15rem);
+}
+
+.summary .remaining.over-budget {
+  border-color: #992a3c;
+  background: #fce9ed;
+  color: #992a3c;
+}
+
+.summary .remaining.over-budget dt {
+  color: #992a3c;
+}
+
+@media (max-width: 600px) {
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .summary > div {
+    padding: 12px;
+  }
+
+  .summary .remaining {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+}
     </style>
     <link rel="stylesheet" href="./mobile.css">
   </head>
