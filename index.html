@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>JMD Spending Dashboard</title>
+
     <style>
       :root {
         color-scheme: light;
@@ -17,6 +18,7 @@
       }
 
       * { box-sizing: border-box; }
+
       [hidden] { display: none !important; }
 
       body {
@@ -57,6 +59,8 @@
         color: #d4e8de;
       }
 
+      .theme-control { margin-top: 8px; }
+
       main { padding-bottom: 40px; }
 
       .summary {
@@ -74,8 +78,15 @@
         background: white;
       }
 
-      .summary > div { padding: 16px; }
-      .summary dt, .muted { color: var(--muted); }
+      .summary > div {
+        padding: 18px 20px;
+        box-shadow: 0 8px 24px #17362e0d;
+      }
+
+      .summary dt,
+      .muted {
+        color: var(--muted);
+      }
 
       .summary dd {
         margin: 4px 0 0;
@@ -85,8 +96,25 @@
         overflow-wrap: anywhere;
       }
 
-      .summary .remaining { background: var(--mint); }
-      .summary .over-budget { background: #fce9ed; color: var(--red); }
+      .summary .remaining {
+        border-color: var(--green);
+        background: var(--green);
+        color: white;
+      }
+
+      .summary .remaining dt { color: #e0f4e9; }
+
+      .summary .remaining dd {
+        font-size: clamp(1.5rem, 3.3vw, 2.15rem);
+      }
+
+      .summary .remaining.over-budget {
+        border-color: #992a3c;
+        background: #fce9ed;
+        color: #992a3c;
+      }
+
+      .summary .remaining.over-budget dt { color: #992a3c; }
 
       .dashboard {
         display: grid;
@@ -96,7 +124,12 @@
       }
 
       .panel { padding: clamp(16px, 3vw, 24px); }
-      h2 { margin: 0 0 14px; font-size: 1.25rem; }
+
+      h2 {
+        margin: 0 0 14px;
+        font-size: 1.25rem;
+      }
+
       .overview h2:not(:first-child) { margin-top: 24px; }
 
       label {
@@ -106,7 +139,9 @@
         font-weight: 650;
       }
 
-      input, select, button {
+      input,
+      select,
+      button {
         min-height: 44px;
         padding: 8px 12px;
         border: 1px solid #849d90;
@@ -116,8 +151,17 @@
         font: inherit;
       }
 
-      input, select { width: 100%; min-width: 0; }
-      button { font-weight: 650; cursor: pointer; }
+      input,
+      select {
+        width: 100%;
+        min-width: 0;
+      }
+
+      button {
+        font-weight: 650;
+        cursor: pointer;
+      }
+
       button:hover { background: var(--page); }
 
       :focus-visible {
@@ -133,7 +177,13 @@
       }
 
       .full-width { grid-column: 1 / -1; }
-      .form-actions, .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+      .form-actions,
+      .row-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
 
       .primary {
         flex: 1;
@@ -144,7 +194,9 @@
 
       .primary:hover { background: #104631; }
 
-      #expense-list, #category-list {
+      #expense-list,
+      #category-list,
+      #limit-summary-list {
         display: grid;
         gap: 8px;
         margin: 0;
@@ -169,7 +221,11 @@
         overflow-wrap: anywhere;
       }
 
-      .expense-details small { display: block; color: var(--muted); }
+      .expense-details small {
+        display: block;
+        color: var(--muted);
+      }
+
       .expense-amount { font-weight: 700; }
       .row-actions button { font-size: 0.875rem; }
       .remove-button { color: var(--red); }
@@ -181,7 +237,12 @@
         accent-color: var(--green);
       }
 
-      #category-list { gap: 12px; }
+      #category-list,
+      #limit-summary-list {
+        gap: 12px;
+      }
+
+      #limit-summary-list { margin-bottom: 14px; }
 
       .category-heading {
         display: flex;
@@ -191,168 +252,117 @@
         font-size: 0.9rem;
       }
 
-      #category-list progress { height: 10px; margin-top: 4px; }
-      #storage-message { color: var(--red); }
+      #category-list progress,
+      #limit-summary-list progress {
+        height: 10px;
+        margin-top: 4px;
+      }
+
+      .limit-exceeded,
+      #storage-message {
+        color: var(--red);
+      }
+
+      .limit-exceeded progress { accent-color: var(--red); }
       #storage-message:empty { display: none; }
+
+      .undo-bar {
+        position: fixed;
+        z-index: 10;
+        left: 50%;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        width: min(440px, calc(100% - 32px));
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: #102f28;
+        color: white;
+        box-shadow: 0 8px 24px #0003;
+      }
+
+      .undo-bar span { overflow-wrap: anywhere; }
+
+      .undo-bar button {
+        flex-shrink: 0;
+        background: #dff2e7;
+        color: #102f28;
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --page: #101c18;
+        --ink: #e7f3ed;
+        --muted: #b0c9bd;
+        --line: #3a554b;
+        --red: #ffb5c2;
+      }
+
+      [data-theme="dark"] :is(.panel, .summary > div) {
+        background: #1a2b25;
+      }
+
+      [data-theme="dark"] #expense-list li {
+        background: #22382f;
+      }
+
+      [data-theme="dark"] :is(input, select, button) {
+        border-color: #59776a;
+        background: #172720;
+        color: var(--ink);
+      }
+
+      [data-theme="dark"] button:hover { background: #254438; }
+
+      [data-theme="dark"] .primary,
+      [data-theme="dark"] .summary .remaining {
+        background: #205b46;
+        color: white;
+      }
+
+      [data-theme="dark"] .summary .remaining.over-budget {
+        border-color: #a34b5d;
+        background: #542a35;
+        color: var(--red);
+      }
+
+      [data-theme="dark"] .summary .remaining.over-budget dt,
+      [data-theme="dark"] .remove-button {
+        color: var(--red);
+      }
+
+      [data-theme="dark"] a { color: #a5e6c6; }
+
+      [data-theme="dark"] :focus-visible {
+        outline-color: #a5e6c6;
+      }
 
       @media (max-width: 760px) {
         .dashboard { grid-template-columns: 1fr; }
       }
 
-      @media (max-width: 420px) {
-        .summary, #expense-form { grid-template-columns: 1fr; }
+      @media (max-width: 600px) {
+        .summary {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px;
+        }
+
+        .summary > div { padding: 12px; }
+
+        .summary .remaining {
+          grid-column: 1 / -1;
+          grid-row: 1;
+        }
       }
-      #limit-summary-list {
-  display: grid;
-  gap: 12px;
-  margin: 0 0 14px;
-  padding: 0;
-  list-style: none;
-}
 
-#limit-summary-list progress {
-  height: 10px;
-  margin-top: 4px;
-}
-
-.limit-exceeded {
-  color: var(--red);
-}
-
-.limit-exceeded progress {
-  accent-color: var(--red);
-}
-.undo-bar {
-  position: fixed;
-  z-index: 10;
-  left: 50%;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  width: min(440px, calc(100% - 32px));
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #102f28;
-  color: white;
-  box-shadow: 0 8px 24px #0003;
-}
-
-.undo-bar span {
-  overflow-wrap: anywhere;
-}
-
-.undo-bar button {
-  flex-shrink: 0;
-  background: #dff2e7;
-  color: #102f28;
-}
-.summary > div {
-  padding: 18px 20px;
-  box-shadow: 0 8px 24px #17362e0d;
-}
-
-.summary .remaining {
-  border-color: #176247;
-  background: #176247;
-  color: white;
-}
-
-.summary .remaining dt {
-  color: #e0f4e9;
-}
-
-.summary .remaining dd {
-  font-size: clamp(1.5rem, 3.3vw, 2.15rem);
-}
-
-.summary .remaining.over-budget {
-  border-color: #992a3c;
-  background: #fce9ed;
-  color: #992a3c;
-}
-
-.summary .remaining.over-budget dt {
-  color: #992a3c;
-}
-
-@media (max-width: 600px) {
-  .summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .summary > div {
-    padding: 12px;
-  }
-
-  .summary .remaining {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-}
-#theme-toggle {
-  margin-top: 8px;
-}
-
-#theme-toggle[aria-pressed="true"] {
-  border-color: #7cc9a7;
-  background: #254b3e;
-  color: #edfaf2;
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --page: #101c18;
-  --ink: #e7f3ed;
-  --muted: #b0c9bd;
-  --line: #3a554b;
-  --red: #ffb5c2;
-}
-
-[data-theme="dark"] :is(.panel, .summary > div) {
-  background: #1a2b25;
-}
-
-[data-theme="dark"] #expense-list li {
-  background: #22382f;
-}
-
-[data-theme="dark"] :is(input, select, button) {
-  border-color: #59776a;
-  background: #172720;
-  color: var(--ink);
-}
-
-[data-theme="dark"] button:hover {
-  background: #254438;
-}
-
-[data-theme="dark"] .primary,
-[data-theme="dark"] .summary .remaining {
-  background: #205b46;
-  color: white;
-}
-
-[data-theme="dark"] .summary .remaining.over-budget {
-  border-color: #a34b5d;
-  background: #542a35;
-  color: var(--red);
-}
-
-[data-theme="dark"] .summary .remaining.over-budget dt,
-[data-theme="dark"] .remove-button {
-  color: var(--red);
-}
-
-[data-theme="dark"] a,
-[data-theme="dark"] :focus-visible {
-  color: #a5e6c6;
-  outline-color: #a5e6c6;
-}
+      @media (max-width: 420px) {
+        #expense-form { grid-template-columns: 1fr; }
+      }
     </style>
+
     <link rel="stylesheet" href="./mobile.css">
   </head>
 
@@ -367,7 +377,15 @@
         <div>
           <label for="budget-month">Budget month</label>
           <input id="budget-month" type="month" required>
-          <button type="button" id="theme-toggle" aria-pressed="false">Dark mode</button>
+
+          <div class="theme-control">
+            <label for="theme-toggle">Appearance</label>
+            <select id="theme-toggle">
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
         </div>
       </div>
     </header>
@@ -431,7 +449,7 @@
           <label for="income">Monthly income (JMD)</label>
           <input id="income" type="number" min="0" step="0.01">
 
-          <h2>Income Used</h2>
+          <h2>Income used</h2>
           <p class="muted" id="income-used-text"></p>
           <progress id="income-used" aria-label="Income used" max="100" value="0"></progress>
 
@@ -442,15 +460,18 @@
           <p id="storage-message" role="status"></p>
         </section>
       </div>
+
       <p><a href="./trends.html">View spending trends →</a></p>
       <p><a href="./limits.html">Set spending limits →</a></p>
       <p><a href="./report.html">View monthly report →</a></p>
       <p><a href="./recurring.html">Manage recurring expenses →</a></p>
     </main>
-<div id="expense-undo" class="undo-bar" hidden>
-  <span id="undo-message" role="status"></span>
-  <button type="button" id="undo-remove">Undo</button>
-</div>
+
+    <div id="expense-undo" class="undo-bar" hidden>
+      <span id="undo-message" role="status"></span>
+      <button type="button" id="undo-remove">Undo</button>
+    </div>
+
     <script>
       const storageKey = 'jmd-spending-dashboard:v2';
       const previousStorageKey = 'jmd-spending-dashboard:v1';
@@ -480,6 +501,9 @@
       const incomeUsed = document.querySelector('#income-used');
       const incomeUsedText = document.querySelector('#income-used-text');
       const storageMessage = document.querySelector('#storage-message');
+      const undoBar = document.querySelector('#expense-undo');
+      const undoMessage = document.querySelector('#undo-message');
+      const undoButton = document.querySelector('#undo-remove');
 
       const today = new Date();
       const currentMonth =
@@ -488,6 +512,7 @@
       function loadBudgets() {
         try {
           const saved = localStorage.getItem(storageKey);
+
           if (saved !== null) {
             return JSON.parse(saved);
           }
@@ -507,6 +532,7 @@
       const budgets = loadBudgets();
       let selectedMonth = budgets.selectedMonth;
       let editingIndex = null;
+      let lastRemovedExpense = null;
 
       function getBudget() {
         budgets.months[selectedMonth] ??= { income: '', expenses: [] };
@@ -545,6 +571,12 @@
         return button;
       }
 
+      function offerExpenseUndo(expense, index, month) {
+        lastRemovedExpense = { expense, index, month };
+        undoMessage.textContent = expense.name + ' removed.';
+        undoBar.hidden = false;
+      }
+
       function renderExpenses() {
         const { expenses } = getBudget();
 
@@ -579,8 +611,8 @@
           });
 
           const remove = makeButton('Remove', `Remove ${expense.name}`, function () {
-                        offerExpenseUndo(expense, index, selectedMonth);
             expenses.splice(index, 1);
+            offerExpenseUndo(expense, index, selectedMonth);
             clearForm();
             renderExpenses();
             updateSummary();
@@ -686,6 +718,7 @@
         event.preventDefault();
 
         const name = expenseName.value.trim();
+
         if (name === '') {
           expenseName.value = '';
           expenseName.reportValidity();
@@ -703,7 +736,7 @@
         if (editingIndex === null) {
           expenses.push(expense);
         } else {
-                expense.recurringId = expenses[editingIndex].recurringId;
+          expense.recurringId = expenses[editingIndex].recurringId;
           expenses[editingIndex] = expense;
         }
 
@@ -713,18 +746,6 @@
         saveBudgets();
         expenseName.focus();
       });
-
-      showMonth();
-            const undoBar = document.querySelector('#expense-undo');
-      const undoMessage = document.querySelector('#undo-message');
-      const undoButton = document.querySelector('#undo-remove');
-      let lastRemovedExpense = null;
-
-      function offerExpenseUndo(expense, index, month) {
-        lastRemovedExpense = { expense, index, month };
-        undoMessage.textContent = expense.name + ' removed.';
-        undoBar.hidden = false;
-      }
 
       undoButton.addEventListener('click', function () {
         if (!lastRemovedExpense) {
@@ -746,43 +767,63 @@
         undoBar.hidden = true;
         expenseName.focus();
       });
+
+      showMonth();
     </script>
-        <script type="module" src="./budget-backup.js"></script>
-        <script type="module" src="./limit-summary.js"></script>
-        <script src="./navigation.js" defer></script>
-        <script type="module" src="./copy-budget.js"></script>
-        <script type="module" src="./expense-filters.js"></script>
-        <script type="module">
-  const toggle = document.querySelector('#theme-toggle');
-  const key = 'jmd-spending-dashboard:theme';
-  let dark = false;
 
-  try {
-    const savedTheme = localStorage.getItem(key);
-    dark = savedTheme === null
-      ? window.matchMedia('(prefers-color-scheme: dark)').matches
-      : savedTheme === 'dark';
-  } catch {
-    // The toggle still works for this visit if storage is unavailable.
-  }
+    <script type="module" src="./budget-backup.js"></script>
+    <script type="module" src="./limit-summary.js"></script>
+    <script src="./navigation.js" defer></script>
+    <script type="module" src="./copy-budget.js"></script>
+    <script type="module" src="./expense-filters.js"></script>
 
-  function applyTheme() {
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    toggle.setAttribute('aria-pressed', String(dark));
-  }
+    <script type="module">
+      const themeSelect = document.querySelector('#theme-toggle');
+      const themeKey = 'jmd-spending-dashboard:theme';
+      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+      const themes = ['system', 'light', 'dark'];
+      let preference = 'system';
 
-  applyTheme();
+      try {
+        const saved = localStorage.getItem(themeKey);
 
-  toggle.addEventListener('click', function () {
-    dark = !dark;
-    applyTheme();
+        if (themes.includes(saved)) {
+          preference = saved;
+        }
+      } catch {
+        // Follow the device appearance if browser storage is unavailable.
+      }
 
-    try {
-      localStorage.setItem(key, dark ? 'dark' : 'light');
-    } catch {
-      // Keep the current theme for this visit.
-    }
-  });
-</script>
+      function applyTheme() {
+        const theme = preference === 'system'
+          ? (systemTheme.matches ? 'dark' : 'light')
+          : preference;
+
+        document.documentElement.dataset.theme = theme;
+        themeSelect.value = preference;
+      }
+
+      themeSelect.addEventListener('change', function () {
+        preference = themeSelect.value;
+        applyTheme();
+
+        try {
+          localStorage.setItem(themeKey, preference);
+        } catch {
+          // Keep the current appearance for this visit.
+        }
+      });
+
+      systemTheme.addEventListener('change', applyTheme);
+      window.addEventListener('pageshow', applyTheme);
+
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) {
+          applyTheme();
+        }
+      });
+
+      applyTheme();
+    </script>
   </body>
 </html>
