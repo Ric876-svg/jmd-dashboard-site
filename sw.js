@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const cachePrefix = 'jmd-spending-dashboard:' + scope + ':';
-const cacheName = cachePrefix + 'v1';
+const cacheName = cachePrefix + 'v2';
 
 const appFiles = [
   './',
@@ -11,6 +11,7 @@ const appFiles = [
   './recurring.html',
   './mobile.css',
   './navigation.js',
+  './appearance.js',
   './budget-backup.js',
   './copy-budget.js',
   './expense-filters.js',
@@ -25,7 +26,9 @@ const appUrls = new Set(appFiles);
 self.addEventListener('install', function (event) {
   event.waitUntil((async function () {
     const cache = await caches.open(cacheName);
-    await cache.addAll(appFiles);
+    const freshRequests = appFiles.map(file => new Request(file, { cache: 'reload' }));
+
+    await cache.addAll(freshRequests);
     await self.skipWaiting();
   })());
 });
