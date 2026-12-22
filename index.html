@@ -492,6 +492,45 @@
       @media (prefers-reduced-motion:reduce) { .budget-home .summary > div,.budget-home .bar-fill {animation:none;} }
       @media print { body.budget-home { padding-left:0; } .budget-home .jump-add { display:none; } }
 
+
+      /* Spending distribution: a compact doughnut and readable legend, no new data model. */
+      .budget-home .donut-layout { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr); align-items:center; gap:18px; }
+      .budget-home .donut-ring {
+        --donut-fill: var(--line);
+        position:relative; display:grid; place-items:center;
+        width:min(100%,184px); aspect-ratio:1; justify-self:center;
+        border-radius:50%; background:var(--donut-fill);
+      }
+      .budget-home .donut-center {
+        width:76%; aspect-ratio:1; border-radius:50%; background:var(--surface);
+        display:flex; flex-direction:column; align-items:center; justify-content:center;
+        padding:8px; text-align:center; color:var(--muted); font-size:.72rem; line-height:1.25;
+      }
+      .budget-home .donut-total {
+        color:var(--ink); font-weight:760; font-size:clamp(.95rem, 2vw, 1.2rem);
+        font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100%;
+      }
+      .budget-home #category-list { display:grid; grid-template-columns:minmax(0,1fr); gap:9px; }
+      .budget-home .donut-category { display:grid; grid-template-columns:10px minmax(0,1fr); align-items:center; column-gap:8px; row-gap:2px; min-width:0; }
+      .budget-home .donut-swatch { width:9px; height:9px; border-radius:50%; align-self:center; grid-column:1; grid-row:1; }
+      .budget-home .donut-category-label { grid-column:2; color:var(--muted); font-size:.78rem; overflow-wrap:anywhere; }
+      .budget-home .donut-category strong { grid-column:2; font-size:.9rem; line-height:1.2; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+      .budget-home .donut-legend .muted { margin:0; font-size:.86rem; }
+      .budget-home .dashboard-history { margin-top:14px; }
+      @media (max-width:600px) {
+        .budget-home .donut-layout { grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:10px; }
+        .budget-home .donut-ring { width:min(100%,146px); }
+        .budget-home .donut-total { font-size:.94rem; }
+        .budget-home .donut-center { padding:5px; }
+        .budget-home .dashboard-history { margin-top:10px; }
+        .budget-home .donut-category strong {font-size:.82rem;}
+      }
+      @media (max-width:350px) {
+        .budget-home .donut-layout { grid-template-columns:minmax(0,1fr); gap:12px; }
+        .budget-home .donut-legend {width:100%;}
+        .budget-home .donut-ring { width:145px; }
+      }
+
     </style>
 
     <link rel="stylesheet" href="./mobile.css">
@@ -546,13 +585,23 @@
       </dl>
 
       <div class="insights">
-        <section class="panel" aria-labelledby="mini-trends-title">
+        <section class="panel donut-panel" aria-labelledby="donut-title">
           <div class="chart-heading">
-            <h2 id="mini-trends-title">Spending trend</h2>
-            <a href="./trends.html">Full trends →</a>
+            <h2 id="donut-title">Spending by category</h2>
           </div>
-          <p class="chart-sub">Six months through the selected month · JMD</p>
-          <ul class="mini-bars" id="mini-bars" aria-label="Monthly logged spending"></ul>
+          <p class="chart-sub">Where your logged spending went this month</p>
+          <div class="donut-layout">
+            <div class="donut-ring" id="category-donut" aria-hidden="true">
+              <div class="donut-center">
+                <span class="donut-total" id="donut-total">0.00</span>
+                <span>JMD spent</span>
+              </div>
+            </div>
+            <div class="donut-legend">
+              <p class="muted" id="categories-empty">Add an expense to see the breakdown.</p>
+              <ul id="category-list" aria-label="Spending by category and percentage"></ul>
+            </div>
+          </div>
         </section>
       <section class="panel limit-summary" aria-labelledby="limit-summary-title">
         <div class="limit-summary-header">
@@ -626,15 +675,20 @@
           <p class="muted" id="income-used-text"></p>
           <progress id="income-used" aria-label="Income used" max="100" value="0"></progress>
 
-          <h2>Spending by category</h2>
-          <p class="muted" id="categories-empty">Add an expense to see the breakdown.</p>
-          <ul id="category-list"></ul>
-
           <p id="storage-message" role="status"></p>
         </section>
       </div>
 
 
+
+        <section class="panel dashboard-history" aria-labelledby="mini-trends-title">
+          <div class="chart-heading">
+            <h2 id="mini-trends-title">Spending trend</h2>
+            <a href="./trends.html">Full trends →</a>
+          </div>
+          <p class="chart-sub">Six months through the selected month · JMD</p>
+          <ul class="mini-bars" id="mini-bars" aria-label="Monthly logged spending"></ul>
+        </section>
 
       <p><a href="./trends.html">View spending trends →</a></p>
       <p><a href="./limits.html">Set spending limits →</a></p>
@@ -802,37 +856,63 @@
         });
       }
 
+      const categoryColors = Object.freeze({
+        Food: '#74e5ad',
+        Transport: '#329e75',
+        Bills: '#e4ba69',
+        Debt: '#9d96eb',
+        Personal: '#e78eac',
+        Other: '#80bbd4'
+      });
+      const donutRing = document.getElementById('category-donut');
+      const donutTotal = document.getElementById('donut-total');
+      const donutNumber = new Intl.NumberFormat('en-JM', {
+        minimumFractionDigits: 2, maximumFractionDigits: 2
+      });
+
       function renderCategories(expenses, totalCents) {
         const totals = new Map();
-
         for (const expense of expenses) {
           const subtotal = totals.get(expense.category) ?? 0;
           totals.set(expense.category, subtotal + expense.cents);
         }
 
+        const slices = [...totals].filter(([, cents]) => cents > 0)
+          .sort((a, b) => b[1] - a[1]);
         categoryList.replaceChildren();
-        categoriesEmpty.hidden = totals.size > 0;
+        categoriesEmpty.hidden = slices.length > 0;
+        donutTotal.textContent = donutNumber.format(totalCents / 100);
+        donutTotal.title = money(totalCents);
+        donutRing.style.removeProperty('--donut-fill');
 
-        for (const [category, cents] of [...totals].sort((a, b) => b[1] - a[1])) {
+        if (totalCents <= 0 || slices.length === 0) return;
+
+        let start = 0;
+        const stops = [];
+        for (const [index, [category, cents]] of slices.entries()) {
           const share = (cents / totalCents) * 100;
+          const end = index === slices.length - 1 ? 100 : Math.min(100, start + share);
+          const color = Object.hasOwn(categoryColors, category) ? categoryColors[category] : categoryColors.Other;
+          stops.push(color + ' ' + start + '% ' + end + '%');
+          start = end;
+
           const row = document.createElement('li');
-          const heading = document.createElement('div');
+          row.className = 'donut-category';
+          const dot = document.createElement('span');
+          dot.className = 'donut-swatch';
+          dot.style.backgroundColor = color;
+          dot.setAttribute('aria-hidden', 'true');
+
           const label = document.createElement('span');
-          const amount = document.createElement('span');
-          const bar = document.createElement('progress');
+          label.className = 'donut-category-label';
+          label.textContent = category + ' · ' + share.toFixed(1) + '%';
 
-          heading.className = 'category-heading';
-          label.textContent = category;
-          amount.textContent = `${money(cents)} · ${share.toFixed(1)}%`;
-          heading.append(label, amount);
-
-          bar.max = 100;
-          bar.value = share;
-          bar.setAttribute('aria-hidden', 'true');
-
-          row.append(heading, bar);
+          const amount = document.createElement('strong');
+          amount.textContent = money(cents);
+          row.append(dot, label, amount);
           categoryList.append(row);
         }
+        donutRing.style.setProperty('--donut-fill', 'conic-gradient(' + stops.join(', ') + ')');
       }
 
       function renderMiniTrend() {
