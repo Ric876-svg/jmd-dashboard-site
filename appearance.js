@@ -1,91 +1,43 @@
-const themeKey = 'jmd-spending-dashboard:theme';
-const deviceTheme = window.matchMedia('(prefers-color-scheme: dark)');
-
-const appearanceStyles = document.createElement('style');
-appearanceStyles.textContent = `
-  @media screen {
-    :root[data-theme="dark"] {
-      color-scheme: dark;
-      --page: #101c18;
-      --soft: #22382f;
-      --ink: #e7f3ed;
-      --muted: #b0c9bd;
-      --line: #3a554b;
-      --green: #79cfa8;
-      --mint: #254b3e;
-      --red: #ffb5c2;
-    }
-
-    [data-theme="dark"] body {
-      background: var(--page);
-      color: var(--ink);
-    }
-
-    [data-theme="dark"] :is(main.wrap:not(:has(.panel)), main:not(.wrap), .panel) {
-      background: #1a2b25;
-      border-color: var(--line);
-    }
-
-    [data-theme="dark"] :is(input, select, button) {
-      background: #172720;
-      border-color: #59776a;
-      color: var(--ink);
-    }
-
-    [data-theme="dark"] :is(.primary, #limits-form > button, #report-tools button) {
-      background: #205b46;
-      border-color: #59776a;
-      color: white;
-    }
-
-    [data-theme="dark"] button:hover {
-      background: #254b3e;
-    }
-
-    [data-theme="dark"] main a {
-      color: #a5e6c6;
-    }
-
-    [data-theme="dark"] #apply-form {
-      border-color: var(--line);
-    }
-
-    [data-theme="dark"] :focus-visible {
-      outline-color: #a5e6c6;
+// Shared appearance across all five pages. Read preference before first paint.
+(function () {
+  const key = 'jmd-spending-dashboard:theme';
+  const allowed = ['system', 'light', 'dark'];
+  const device = window.matchMedia('(prefers-color-scheme: dark)');
+  let preference = 'system';
+  let select;
+  function readPreference() {
+    try {
+      const saved = localStorage.getItem(key);
+      if (allowed.includes(saved)) preference = saved;
+      else preference = 'system';
+    } catch {
+      // Keep the in-memory choice if browser storage is unavailable.
     }
   }
-`;
-document.head.append(appearanceStyles);
-
-function applyAppearance() {
-  let preference;
-
-  try {
-    preference = localStorage.getItem(themeKey);
-  } catch {
-    // Use the device appearance when browser storage is unavailable.
+  function apply() {
+    document.documentElement.dataset.theme = preference === 'system'
+      ? (device.matches ? 'dark' : 'light') : preference;
+    if (select) select.value = preference;
   }
-
-  if (preference !== 'light' && preference !== 'dark') {
-    preference = deviceTheme.matches ? 'dark' : 'light';
+  function refresh() { readPreference(); apply(); }
+  function bind() {
+    select = document.getElementById('theme-toggle');
+    if (select) select.addEventListener('change', function () {
+      if (!allowed.includes(select.value)) return;
+      preference = select.value;
+      apply();
+      try { localStorage.setItem(key, preference); } catch {}
+    });
+    apply();
   }
-
-  document.documentElement.dataset.theme = preference;
-}
-
-deviceTheme.addEventListener('change', applyAppearance);
-window.addEventListener('pageshow', applyAppearance);
-
-window.addEventListener('storage', function (event) {
-  if (event.key === themeKey || event.key === null) {
-    applyAppearance();
-  }
-});
-
-document.addEventListener('visibilitychange', function () {
-  if (!document.hidden) {
-    applyAppearance();
-  }
-});
-
-applyAppearance();
+  refresh();
+  document.addEventListener('DOMContentLoaded', bind, { once: true });
+  device.addEventListener('change', apply);
+  window.addEventListener('pageshow', refresh);
+  window.addEventListener('storage', function (event) {
+    if (event.key === key || event.key === null) refresh();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) refresh();
+  });
+})();
