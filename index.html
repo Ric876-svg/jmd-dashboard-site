@@ -293,6 +293,65 @@
     grid-row: 1;
   }
 }
+#theme-toggle {
+  margin-top: 8px;
+}
+
+#theme-toggle[aria-pressed="true"] {
+  border-color: #7cc9a7;
+  background: #254b3e;
+  color: #edfaf2;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #101c18;
+  --ink: #e7f3ed;
+  --muted: #b0c9bd;
+  --line: #3a554b;
+  --red: #ffb5c2;
+}
+
+[data-theme="dark"] :is(.panel, .summary > div) {
+  background: #1a2b25;
+}
+
+[data-theme="dark"] #expense-list li {
+  background: #22382f;
+}
+
+[data-theme="dark"] :is(input, select, button) {
+  border-color: #59776a;
+  background: #172720;
+  color: var(--ink);
+}
+
+[data-theme="dark"] button:hover {
+  background: #254438;
+}
+
+[data-theme="dark"] .primary,
+[data-theme="dark"] .summary .remaining {
+  background: #205b46;
+  color: white;
+}
+
+[data-theme="dark"] .summary .remaining.over-budget {
+  border-color: #a34b5d;
+  background: #542a35;
+  color: var(--red);
+}
+
+[data-theme="dark"] .summary .remaining.over-budget dt,
+[data-theme="dark"] .remove-button {
+  color: var(--red);
+}
+
+[data-theme="dark"] a,
+[data-theme="dark"] :focus-visible {
+  color: #a5e6c6;
+  outline-color: #a5e6c6;
+}
     </style>
     <link rel="stylesheet" href="./mobile.css">
   </head>
@@ -308,6 +367,7 @@
         <div>
           <label for="budget-month">Budget month</label>
           <input id="budget-month" type="month" required>
+          <button type="button" id="theme-toggle" aria-pressed="false">Dark mode</button>
         </div>
       </div>
     </header>
@@ -692,5 +752,37 @@
         <script src="./navigation.js" defer></script>
         <script type="module" src="./copy-budget.js"></script>
         <script type="module" src="./expense-filters.js"></script>
+        <script type="module">
+  const toggle = document.querySelector('#theme-toggle');
+  const key = 'jmd-spending-dashboard:theme';
+  let dark = false;
+
+  try {
+    const savedTheme = localStorage.getItem(key);
+    dark = savedTheme === null
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+      : savedTheme === 'dark';
+  } catch {
+    // The toggle still works for this visit if storage is unavailable.
+  }
+
+  function applyTheme() {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    toggle.setAttribute('aria-pressed', String(dark));
+  }
+
+  applyTheme();
+
+  toggle.addEventListener('click', function () {
+    dark = !dark;
+    applyTheme();
+
+    try {
+      localStorage.setItem(key, dark ? 'dark' : 'light');
+    } catch {
+      // Keep the current theme for this visit.
+    }
+  });
+</script>
   </body>
 </html>
