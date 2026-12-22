@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const cachePrefix = 'jmd-spending-dashboard:' + scope + ':';
-const cacheName = cachePrefix + 'v6';
+const cacheName = cachePrefix + 'v6-emerald';
 
 const appFiles = [
   './',
