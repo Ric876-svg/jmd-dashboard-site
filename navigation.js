@@ -1,7 +1,7 @@
 const pages = [
   { file: 'index.html', label: 'Dashboard', short: 'Budget', accessible: 'Budget dashboard' },
   { file: 'trends.html', label: 'Spending trends', short: 'Trends' },
-  { file: 'limits.html', label: 'Spending limits', short: 'Limits' },
+  { file: 'limits.html', label: 'Spending targets', short: 'Targets' },
   { file: 'report.html', label: 'Monthly report', short: 'Report' },
   { file: 'recurring.html', label: 'Recurring expenses', short: 'Recurring' }
 ];
@@ -166,14 +166,6 @@ if (currentPage === 'index.html') {
 }
 
 const navigationUrl = document.currentScript.src;
-
-if (currentPage !== 'index.html') {
-  const appearanceUrl = new URL('./appearance.js', navigationUrl);
-
-  import(appearanceUrl.href).catch(function (error) {
-    console.error('Could not load the shared appearance:', error);
-  });
-}
 
 if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
   const workerUrl = new URL('./sw.js', navigationUrl);
