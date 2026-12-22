@@ -117,13 +117,22 @@
 
       #apply-form button { grid-column: auto; }
     </style>
+    <link rel="stylesheet" href="./mobile.css">
+    <script src="./appearance.js"></script>
   </head>
 
-  <body>
+  <body class="budget-subpage budget-recurring">
     <header>
-      <div class="wrap">
-        <a href="./index.html">← Back to dashboard</a>
-        <h1>Recurring expenses</h1>
+      <div class="wrap header-content">
+        <div>
+          <p class="eyebrow">Personal finance · JMD</p>
+          <h1>Recurring expenses</h1>
+          <p>Manage regular expense templates and log them when paid.</p>
+        </div>
+        <div class="theme-control">
+            <label for="theme-toggle">Appearance</label>
+            <select id="theme-toggle"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+          </div>
       </div>
     </header>
 
