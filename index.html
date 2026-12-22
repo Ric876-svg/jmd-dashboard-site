@@ -222,6 +222,33 @@
 .limit-exceeded progress {
   accent-color: var(--red);
 }
+.undo-bar {
+  position: fixed;
+  z-index: 10;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(440px, calc(100% - 32px));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #102f28;
+  color: white;
+  box-shadow: 0 8px 24px #0003;
+}
+
+.undo-bar span {
+  overflow-wrap: anywhere;
+}
+
+.undo-bar button {
+  flex-shrink: 0;
+  background: #dff2e7;
+  color: #102f28;
+}
     </style>
     <link rel="stylesheet" href="./mobile.css">
   </head>
@@ -316,7 +343,10 @@
       <p><a href="./report.html">View monthly report →</a></p>
       <p><a href="./recurring.html">Manage recurring expenses →</a></p>
     </main>
-
+<div id="expense-undo" class="undo-bar" hidden>
+  <span id="undo-message" role="status"></span>
+  <button type="button" id="undo-remove">Undo</button>
+</div>
     <script>
       const storageKey = 'jmd-spending-dashboard:v2';
       const previousStorageKey = 'jmd-spending-dashboard:v1';
@@ -445,6 +475,7 @@
           });
 
           const remove = makeButton('Remove', `Remove ${expense.name}`, function () {
+                        offerExpenseUndo(expense, index, selectedMonth);
             expenses.splice(index, 1);
             clearForm();
             renderExpenses();
@@ -580,6 +611,37 @@
       });
 
       showMonth();
+            const undoBar = document.querySelector('#expense-undo');
+      const undoMessage = document.querySelector('#undo-message');
+      const undoButton = document.querySelector('#undo-remove');
+      let lastRemovedExpense = null;
+
+      function offerExpenseUndo(expense, index, month) {
+        lastRemovedExpense = { expense, index, month };
+        undoMessage.textContent = expense.name + ' removed.';
+        undoBar.hidden = false;
+      }
+
+      undoButton.addEventListener('click', function () {
+        if (!lastRemovedExpense) {
+          return;
+        }
+
+        const { expense, index, month } = lastRemovedExpense;
+        const originalExpenses = budgets.months[month].expenses;
+
+        originalExpenses.splice(Math.min(index, originalExpenses.length), 0, expense);
+        lastRemovedExpense = null;
+
+        if (month === selectedMonth) {
+          renderExpenses();
+          updateSummary();
+        }
+
+        saveBudgets();
+        undoBar.hidden = true;
+        expenseName.focus();
+      });
     </script>
         <script type="module" src="./budget-backup.js"></script>
         <script type="module" src="./limit-summary.js"></script>
