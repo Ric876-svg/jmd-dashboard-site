@@ -1,15 +1,15 @@
-// Shared appearance across all five pages. Read preference before first paint.
+// Shared appearance across all pages. Read preference before first paint.
 (function () {
   const key = 'jmd-spending-dashboard:theme';
   const allowed = ['system', 'light', 'dark'];
   const device = window.matchMedia('(prefers-color-scheme: dark)');
-  let preference = 'system';
+  let preference = 'dark';
   let select;
   function readPreference() {
     try {
       const saved = localStorage.getItem(key);
       if (allowed.includes(saved)) preference = saved;
-      else preference = 'system';
+      else preference = 'dark';
     } catch {
       // Keep the in-memory choice if browser storage is unavailable.
     }

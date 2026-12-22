@@ -8,12 +8,12 @@
     <style>
       :root {
         color-scheme: light;
-        --page: #f2f5f0;
-        --ink: #17362e;
-        --muted: #52675f;
-        --green: #176247;
-        --mint: #dff2e7;
-        --line: #d8e3db;
+        --page: #f5f2fa;
+        --ink: #231b32;
+        --muted: #665b75;
+        --green: #6842b0;
+        --mint: #ede4fa;
+        --line: #ded7e8;
         --red: #992a3c;
       }
 
@@ -34,7 +34,7 @@
 
       header {
         padding: 30px 0 48px;
-        background: linear-gradient(115deg, #102f28, #20563f);
+        background: linear-gradient(115deg, #22202e, #553b7d);
         color: white;
       }
 
@@ -137,12 +137,14 @@
       }
 
       :focus-visible {
-        outline: 3px solid #318967;
+        outline: 3px solid #8056c9;
         outline-offset: 3px;
       }
     </style>
     <link rel="stylesheet" href="./mobile.css">
     <script src="./appearance.js"></script>
+    <link rel="stylesheet" href="./chart-currency.css">
+    <script src="./chart-currency.js"></script>
   </head>
 
   <body class="budget-subpage budget-trends">
@@ -192,12 +194,13 @@
       <section class="panel" aria-labelledby="comparison-title">
         <h2 id="comparison-title">Monthly comparison</h2>
         <p>Up to six recent months with entries. Months without entries are omitted; a current month may be incomplete.</p>
+        <section class="chart-fx" data-chart-currency aria-label="Chart currency settings"></section>
         <p id="trends-message" role="status" hidden></p>
 
         <figure class="spending-chart" id="spending-chart" hidden>
           <figcaption>Monthly spending (JMD)</figcaption>
           <div class="chart-canvas">
-            <canvas role="img" aria-label="Monthly spending line chart. Exact values are in the table below."></canvas>
+            <canvas role="img" aria-label="Monthly spending line chart. The table below shows source JMD values."></canvas>
           </div>
         </figure>
 
@@ -252,10 +255,14 @@
         const figure = document.querySelector('#spending-chart');
         const chartMonths = [...months].reverse();
         const shortMonth = new Intl.DateTimeFormat('en-JM', { month: 'short', timeZone: 'UTC' });
-        const axisNumber = new Intl.NumberFormat('en-JM', {
-          notation: 'compact',
-          maximumFractionDigits: 2
-        });
+        const fx = window.chartCurrency;
+        const convertedValues = () => chartMonths.map(month => fx.value(month.spent));
+        function updateChartCaption() {
+          figure.querySelector('figcaption').textContent = 'Monthly spending (' + fx.code + ')';
+          figure.querySelector('canvas').setAttribute('aria-label',
+            'Monthly spending line chart in ' + fx.code + '. The table below shows source ' + fx.base + ' values.');
+        }
+        updateChartCaption();
         const labels = chartMonths.map(function ({ month }) {
           const date = new Date(month + '-01T00:00:00Z');
           return [shortMonth.format(date), month.slice(0, 4)];
@@ -269,8 +276,8 @@
             data: {
               labels,
               datasets: [{
-                label: 'Spending',
-                data: chartMonths.map(month => month.spent),
+                label: 'Spending (' + fx.code + ')',
+                data: convertedValues(),
                 borderRadius: 5,
                 maxBarThickness: 56
               }]
@@ -283,10 +290,9 @@
                 x: { grid: { display: false }, ticks: { autoSkip: false } },
                 y: {
                   beginAtZero: true,
-                  suggestedMax: Math.max(...chartMonths.map(month => month.spent)) || 100,
+                  suggestedMax: Math.max(...convertedValues()) || 1,
                   ticks: {
-                    precision: 0,
-                    callback: value => axisNumber.format(value / 100)
+                    callback: value => fx.compactValue(value)
                   }
                 }
               },
@@ -298,7 +304,7 @@
                     title: items => monthFormat.format(
                       new Date(chartMonths[items[0].dataIndex].month + '-01T00:00:00Z')
                     ),
-                    label: item => 'Spending: ' + money(item.raw)
+                    label: item => 'Spending: ' + fx.formatValue(item.raw)
                   }
                 }
               }
@@ -328,6 +334,13 @@
           }
 
           applyChartTheme();
+          window.addEventListener('chart-currency:change', function () {
+            updateChartCaption();
+            chart.data.datasets[0].label = 'Spending (' + fx.code + ')';
+            chart.data.datasets[0].data = convertedValues();
+            chart.options.scales.y.suggestedMax = Math.max(...convertedValues()) || 1;
+            chart.update('none');
+          });
           new MutationObserver(applyChartTheme).observe(document.documentElement, {
             attributes: true,
             attributeFilter: ['data-theme']

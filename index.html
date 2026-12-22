@@ -8,12 +8,12 @@
     <style>
       :root {
         color-scheme: light;
-        --page: #f2f5f0;
-        --ink: #17362e;
-        --muted: #52675f;
-        --green: #176247;
-        --mint: #dff2e7;
-        --line: #d8e3db;
+        --page: #f5f2fa;
+        --ink: #231b32;
+        --muted: #665b75;
+        --green: #6842b0;
+        --mint: #ede4fa;
+        --line: #ded7e8;
         --red: #992a3c;
       }
 
@@ -35,7 +35,7 @@
 
       header {
         padding: 38px 0 48px;
-        background: linear-gradient(115deg, #102f28, #20563f);
+        background: linear-gradient(115deg, #22202e, #553b7d);
         color: white;
       }
 
@@ -56,7 +56,7 @@
 
       header p {
         margin: 6px 0 0;
-        color: #d4e8de;
+        color: #e6def2;
       }
 
       .theme-control { margin-top: 8px; }
@@ -80,7 +80,7 @@
 
       .summary > div {
         padding: 18px 20px;
-        box-shadow: 0 8px 24px #17362e0d;
+        box-shadow: 0 8px 24px #231b320d;
       }
 
       .summary dt,
@@ -102,7 +102,7 @@
         color: white;
       }
 
-      .summary .remaining dt { color: #e0f4e9; }
+      .summary .remaining dt { color: #f4ebff; }
 
       .summary .remaining dd {
         font-size: clamp(1.5rem, 3.3vw, 2.15rem);
@@ -144,7 +144,7 @@
       button {
         min-height: 44px;
         padding: 8px 12px;
-        border: 1px solid #849d90;
+        border: 1px solid #a095b0;
         border-radius: 8px;
         background: white;
         color: var(--ink);
@@ -165,7 +165,7 @@
       button:hover { background: var(--page); }
 
       :focus-visible {
-        outline: 3px solid #318967;
+        outline: 3px solid #8056c9;
         outline-offset: 3px;
       }
 
@@ -192,7 +192,7 @@
         color: white;
       }
 
-      .primary:hover { background: #104631; }
+      .primary:hover { background: #55338f; }
 
       #expense-list,
       #category-list,
@@ -212,7 +212,7 @@
         padding: 10px 12px;
         border: 1px solid var(--line);
         border-radius: 10px;
-        background: #f8faf7;
+        background: #f6f3fa;
       }
 
       .expense-details {
@@ -325,7 +325,7 @@
         gap: 12px;
         padding: 10px 12px;
         border-radius: 12px;
-        background: #102f28;
+        background: #22202e;
         color: white;
         box-shadow: 0 8px 24px #0003;
       }
@@ -334,38 +334,38 @@
 
       .undo-bar button {
         flex-shrink: 0;
-        background: #dff2e7;
-        color: #102f28;
+        background: #ede4fa;
+        color: #22202e;
       }
 
       :root[data-theme="dark"] {
         color-scheme: dark;
-        --page: #101c18;
-        --ink: #e7f3ed;
-        --muted: #b0c9bd;
-        --line: #3a554b;
+        --page: #14141b;
+        --ink: #f6f4fb;
+        --muted: #b4aec2;
+        --line: #373747;
         --red: #ffb5c2;
       }
 
       [data-theme="dark"] :is(.panel, .summary > div) {
-        background: #1a2b25;
+        background: #22222d;
       }
 
       [data-theme="dark"] #expense-list li {
-        background: #22382f;
+        background: #2b2938;
       }
 
       [data-theme="dark"] :is(input, select, button) {
-        border-color: #59776a;
-        background: #172720;
+        border-color: #635a77;
+        background: #292634;
         color: var(--ink);
       }
 
-      [data-theme="dark"] button:hover { background: #254438; }
+      [data-theme="dark"] button:hover { background: #3b3450; }
 
       [data-theme="dark"] .primary,
       [data-theme="dark"] .summary .remaining {
-        background: #205b46;
+        background: #6138a5;
         color: white;
       }
 
@@ -380,10 +380,10 @@
         color: var(--red);
       }
 
-      [data-theme="dark"] a { color: #a5e6c6; }
+      [data-theme="dark"] a { color: #c5a5ff; }
 
       [data-theme="dark"] :focus-visible {
-        outline-color: #a5e6c6;
+        outline-color: #c5a5ff;
       }
 
       @media (max-width: 760px) {
@@ -410,10 +410,10 @@
         #expense-form { grid-template-columns: 1fr; }
       }
 
-      /* Emerald dashboard refresh: existing budget data and controls remain intact. */
-      body.budget-home { --shell-width: 1180px; --surface: #fff; --edge: #d8e3db; }
-      :root[data-theme="dark"] { --page: #080f0c; --ink: #edf9f2; --muted: #9fb9ac; --line: #294338; --green: #54dca0; --mint: #b1f8d5; }
-      [data-theme="dark"] body.budget-home { --surface: #101e18; --edge: #294338; background: radial-gradient(ellipse at 70% 0%, #152a21 0, #080f0c 55%); }
+      /* Charcoal dashboard refresh: existing budget data and controls remain intact. */
+      body.budget-home { --shell-width: 1180px; --surface: #fff; --edge: #ded7e8; }
+      :root[data-theme="dark"] { --page: #14141b; --ink: #f6f4fb; --muted: #b4aec2; --line: #373747; --green: #c5a5ff; --mint: #392c56; }
+      [data-theme="dark"] body.budget-home { --surface: #22222d; --edge: #373747; background: radial-gradient(ellipse at 70% 0%, #211d2a 0, #14141b 55%); }
       .budget-home .wrap { width: min(var(--shell-width), calc(100% - 40px)); }
       .budget-home header { background: transparent; color: var(--ink); padding: 28px 0 16px; }
       .budget-home header p { color: var(--muted); font-size: .92rem; }
@@ -424,16 +424,16 @@
       .budget-home .theme-control { margin: 0; }
       .budget-home main { padding-bottom: 32px; }
       .budget-home .summary { margin: 0 0 16px; grid-template-columns: minmax(0, 1.35fr) minmax(0,1fr) minmax(0,1fr); gap: 12px; }
-      .budget-home .summary > div, .budget-home .panel { background: var(--surface); border-color: var(--edge); border-radius: 18px; box-shadow: 0 12px 28px #07150f0c; }
-      .budget-home .summary .remaining { grid-column: 1; grid-row: 1; position: relative; overflow: hidden; min-height: 152px; background: radial-gradient(ellipse at 85% 15%, #3b9974 0, #19543e 45%, #0e3327 100%); border-color: #4a9e7d; color: #fff; }
-      .budget-home .remaining::after { content: ''; position: absolute; pointer-events:none; right:-30px; bottom:-90px; width:210px; height:210px; border:1px solid #a5eccb40; border-radius:50%; box-shadow:0 0 0 24px #a5eccb12,0 0 0 48px #a5eccb0a; }
-      .budget-home .remaining dt, .budget-home .remaining .card-note, .budget-home .remaining .card-currency { color: #e4f9ed; }
+      .budget-home .summary > div, .budget-home .panel { background: var(--surface); border-color: var(--edge); border-radius: 18px; box-shadow: 0 12px 28px #100b180c; }
+      .budget-home .summary .remaining { grid-column: 1; grid-row: 1; position: relative; overflow: hidden; min-height: 152px; background: radial-gradient(ellipse at 85% 15%, #784ac5 0, #51368b 45%, #282038 100%); border-color: #805ba6; color: #fff; }
+      .budget-home .remaining::after { content: ''; position: absolute; pointer-events:none; right:-30px; bottom:-90px; width:210px; height:210px; border:1px solid #c5a5ff40; border-radius:50%; box-shadow:0 0 0 24px #c5a5ff12,0 0 0 48px #c5a5ff0a; }
+      .budget-home .remaining dt, .budget-home .remaining .card-note, .budget-home .remaining .card-currency { color: #f4eaff; }
       .budget-home .remaining dd { position: relative; z-index:1; font-size:clamp(1.55rem,3vw,2.55rem); margin-top: 14px; line-height:1.1; }
       .budget-home .summary .remaining.over-budget { background: #562b36; border-color:#a45c6d; color:#ffe0e6; }
       .budget-home .summary .remaining.over-budget dt, .budget-home .summary .remaining.over-budget .card-note, .budget-home .summary .remaining.over-budget .card-currency {color:#ffe0e6;}
       .budget-home .card-currency { float: right; font-size:.68rem; font-weight:750; letter-spacing:.1em; }
       .budget-home .summary > div .card-note { margin:8px 0 0; font-size:.76rem; font-weight:500; color:var(--muted); line-height:1.4; }
-      .budget-home .summary .remaining .card-note {color:#e4f9ed;}
+      .budget-home .summary .remaining .card-note {color:#f4eaff;}
       .budget-home .summary .remaining.over-budget .card-note {color:#ffe0e6;}
       .budget-home .summary > div:not(.remaining) dd { margin-top:14px; }
       .budget-home .insights { display:grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap:14px; margin-bottom:14px; align-items:start; }
@@ -446,9 +446,9 @@
       .budget-home .mini-bars { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:9px; list-style:none; padding:0; margin:0; }
       .budget-home .mini-bars li { min-width:0; display:grid; gap:5px; text-align:center; color:var(--muted); font-size:.74rem; }
       .budget-home .bar-track { height:104px; display:flex; align-items:end; justify-content:center; border-bottom:1px solid var(--line); background:repeating-linear-gradient(to top,transparent 0,transparent 25px,var(--line) 26px); }
-      .budget-home .bar-fill { width:min(34px,75%); background:linear-gradient(to top,#176247,#7ff0b8); border-radius:5px 5px 0 0; transform-origin:bottom; animation:grow-bar .55s cubic-bezier(.2,.75,.2,1) both; }
+      .budget-home .bar-fill { width:min(34px,75%); background:linear-gradient(to top,#6842b0,#c5a5ff); border-radius:5px 5px 0 0; transform-origin:bottom; animation:grow-bar .55s cubic-bezier(.2,.75,.2,1) both; }
       .budget-home .bar-value { font-size:.69rem; font-weight:650; color:var(--ink); overflow-wrap:anywhere; }
-      .budget-home .mini-bars li.is-current .bar-fill { background:linear-gradient(to top,#1e8057,#b6ffcf); box-shadow:0 0 14px #5de5a54a; }
+      .budget-home .mini-bars li.is-current .bar-fill { background:linear-gradient(to top,#8d5be7,#e1c9ff); box-shadow:0 0 14px #a776f74a; }
       @keyframes grow-bar { from { transform:scaleY(.02); opacity:.45 } to { transform:scaleY(1);opacity:1 } }
       @keyframes reveal-card { from {opacity:0;transform:translateY(7px)} to {opacity:1;transform:translateY(0)} }
       .budget-home .summary > div { animation:reveal-card .35s ease-out both; }
@@ -458,18 +458,18 @@
       .budget-home .limit-row { grid-template-columns:minmax(0,1fr); gap:10px; }
       .budget-home .limit-row dd { font-size:.87rem; }
       .budget-home .limit-row dt { font-size:.66rem; }
-      [data-theme="dark"] .budget-home .primary { background:#74edb0; border-color:#74edb0; color:#082619; }
-      [data-theme="dark"] .budget-home .primary:hover { background:#a0f7c8; }
+      [data-theme="dark"] .budget-home .primary { background:#c5a5ff; border-color:#c5a5ff; color:#20132d; }
+      [data-theme="dark"] .budget-home .primary:hover { background:#e0ccff; }
       [data-theme="dark"] .budget-home .summary > div:not(.remaining) { background:var(--surface); }
       [data-theme="dark"] .budget-home .panel { background:var(--surface); }
       [data-theme="dark"] .budget-home .remove-button { color:var(--red); }
-      .budget-home .jump-add { display:inline-flex; align-items:center; justify-content:center; padding:8px 14px; border-radius:10px; background:#176247;color:#fff;text-decoration:none;font-weight:700; min-height:44px; }
-      [data-theme="dark"] .budget-home .jump-add { background:#74edb0;color:#082619; }
+      .budget-home .jump-add { display:inline-flex; align-items:center; justify-content:center; padding:8px 14px; border-radius:10px; background:#6842b0;color:#fff;text-decoration:none;font-weight:700; min-height:44px; }
+      [data-theme="dark"] .budget-home .jump-add { background:#c5a5ff;color:#20132d; }
       .budget-home #expenses-title { scroll-margin-top:20px; }
       @media screen and (min-width: 1000px) {
         body.budget-home { padding-left:190px; }
-        body.budget-home .budget-nav { position:fixed; inset:0 auto 0 0; z-index:10; width:190px; background:#0b251c; border-right:1px solid #294338; border-bottom:0; }
-        body.budget-home .budget-nav::before { content:'JMD / SPENDING'; display:block; font-size:.76rem; font-weight:800; letter-spacing:.09em; color:#c8f9de; margin:24px 16px 18px; }
+        body.budget-home .budget-nav { position:fixed; inset:0 auto 0 0; z-index:10; width:190px; background:#22222d; border-right:1px solid #373747; border-bottom:0; }
+        body.budget-home .budget-nav::before { content:attr(data-brand); display:block; font-size:.76rem; font-weight:800; letter-spacing:.09em; color:#e8d9ff; margin:24px 16px 18px; }
         body.budget-home .budget-nav .budget-nav-inner { width:100%; padding:0 12px; display:flex; flex-direction:column; align-items:stretch; gap:4px; }
         body.budget-home .budget-nav a { padding:10px 12px; }
       }
@@ -535,6 +535,8 @@
 
     <link rel="stylesheet" href="./mobile.css">
     <script src="./appearance.js"></script>
+    <link rel="stylesheet" href="./chart-currency.css">
+    <script src="./chart-currency.js"></script>
   </head>
 
   <body class="budget-home">
@@ -581,8 +583,12 @@
           <dt>Remaining this month <span class="card-currency">JMD</span></dt>
           <dd id="summary-remaining" aria-live="polite">—</dd>
           <dd class="card-note">Monthly income minus logged spending</dd>
+          <dd class="hero-progress-label"><span id="hero-used-label">Enter income to track progress</span><span id="hero-left-label"></span></dd>
+          <dd style="margin:0;font-size:1rem"><progress class="hero-progress" id="hero-used" max="100" value="0" aria-label="Income used"></progress></dd>
         </div>
       </dl>
+
+
 
       <div class="insights">
         <section class="panel donut-panel" aria-labelledby="donut-title">
@@ -590,11 +596,12 @@
             <h2 id="donut-title">Spending by category</h2>
           </div>
           <p class="chart-sub">Where your logged spending went this month</p>
+          <div class="chart-fx" data-chart-currency aria-label="Chart currency settings"></div>
           <div class="donut-layout">
             <div class="donut-ring" id="category-donut" aria-hidden="true">
               <div class="donut-center">
                 <span class="donut-total" id="donut-total">0.00</span>
-                <span>JMD spent</span>
+                <span id="donut-currency">JMD spent</span>
               </div>
             </div>
             <div class="donut-legend">
@@ -603,6 +610,12 @@
             </div>
           </div>
         </section>
+      <section class="panel planning-overview" aria-labelledby="planning-progress-title">
+  <div class="chart-heading"><h2 id="planning-progress-title">Your progress</h2><span class="chart-sub">Bills this month · goals overall</span></div>
+  <div class="planning-progress-row"><div><a href="./bills.html">Bills paid</a><span id="plan-bills-label">Not set</span></div><progress id="plan-bills-progress" max="100" value="0" aria-label="Scheduled bills paid this month"></progress></div>
+  <div class="planning-progress-row"><div><a href="./savings.html">Savings goals</a><span id="plan-savings-label">Not set</span></div><progress id="plan-savings-progress" max="100" value="0" aria-label="Overall savings progress"></progress></div>
+  <div class="planning-progress-row"><div><a href="./debts.html">Debt payoff</a><span id="plan-debts-label">Not set</span></div><progress id="plan-debts-progress" max="100" value="0" aria-label="Overall debt payoff progress"></progress></div>
+</section>
       <section class="panel limit-summary" aria-labelledby="limit-summary-title">
         <div class="limit-summary-header">
           <h2 id="limit-summary-title">Category budgets (JMD)</h2>
@@ -686,7 +699,7 @@
             <h2 id="mini-trends-title">Spending trend</h2>
             <a href="./trends.html">Full trends →</a>
           </div>
-          <p class="chart-sub">Six months through the selected month · JMD</p>
+          <p class="chart-sub">Six months through the selected month · <span id="mini-chart-currency">JMD</span></p>
           <ul class="mini-bars" id="mini-bars" aria-label="Monthly logged spending"></ul>
         </section>
 
@@ -861,18 +874,15 @@
       }
 
       const categoryColors = Object.freeze({
-        Food: '#74e5ad',
-        Transport: '#329e75',
-        Bills: '#e4ba69',
-        Debt: '#9d96eb',
-        Personal: '#e78eac',
-        Other: '#80bbd4'
+        Food: '#9b64f5',
+        Transport: '#ed87c5',
+        Bills: '#7e9beb',
+        Debt: '#a4a0df',
+        Personal: '#63c6c6',
+        Other: '#f2c37b'
       });
       const donutRing = document.getElementById('category-donut');
       const donutTotal = document.getElementById('donut-total');
-      const donutNumber = new Intl.NumberFormat('en-JM', {
-        minimumFractionDigits: 2, maximumFractionDigits: 2
-      });
 
       function renderCategories(expenses, totalCents) {
         const totals = new Map();
@@ -885,8 +895,10 @@
           .sort((a, b) => b[1] - a[1]);
         categoryList.replaceChildren();
         categoriesEmpty.hidden = slices.length > 0;
-        donutTotal.textContent = donutNumber.format(totalCents / 100);
-        donutTotal.title = money(totalCents);
+        const totalLabel = window.chartCurrency.number(totalCents);
+        donutTotal.textContent = totalLabel.length > 12 ? window.chartCurrency.compact(totalCents) : totalLabel;
+        donutTotal.title = window.chartCurrency.format(totalCents);
+        document.getElementById('donut-currency').textContent = window.chartCurrency.code + ' spent';
         donutRing.style.removeProperty('--donut-fill');
 
         if (totalCents <= 0 || slices.length === 0) return;
@@ -912,7 +924,7 @@
           label.textContent = category + ' · ' + share.toFixed(1) + '%';
 
           const amount = document.createElement('strong');
-          amount.textContent = money(cents);
+          amount.textContent = window.chartCurrency.format(cents);
           row.append(dot, label, amount);
           categoryList.append(row);
         }
@@ -929,15 +941,15 @@
           return { key, date, total };
         });
         const max = Math.max(1, ...months.map(item => item.total));
-        const shortMoney = new Intl.NumberFormat('en-JM', { notation: 'compact', maximumFractionDigits: 1 });
+        document.getElementById('mini-chart-currency').textContent = window.chartCurrency.code;
         list.replaceChildren();
         for (const item of months) {
           const row = document.createElement('li');
           if (item.key === selectedMonth) row.classList.add('is-current');
-          row.title = item.date.toLocaleDateString('en-JM', { month: 'long', year: 'numeric' }) + ': ' + money(item.total);
+          row.title = item.date.toLocaleDateString('en-JM', { month: 'long', year: 'numeric' }) + ': ' + window.chartCurrency.format(item.total);
           const amount = document.createElement('span');
           amount.className = 'bar-value';
-          amount.textContent = shortMoney.format(item.total / 100);
+          amount.textContent = window.chartCurrency.compact(item.total);
           const track = document.createElement('span');
           track.className = 'bar-track';
           track.setAttribute('aria-hidden', 'true');
@@ -974,6 +986,10 @@
           incomeUsed.value = 0;
         }
 
+        const heroUsed = incomeCents > 0 ? (totalCents / incomeCents) * 100 : 0;
+        document.getElementById('hero-used').value = Math.max(0, Math.min(100, heroUsed));
+        document.getElementById('hero-used-label').textContent = incomeCents > 0 ? heroUsed.toFixed(1) + '% of income used' : 'Enter income to track progress';
+        document.getElementById('hero-left-label').textContent = incomeCents > 0 ? (heroUsed <= 100 ? (100-heroUsed).toFixed(1)+'% remaining' : (heroUsed-100).toFixed(1)+'% over budget') : '';
         renderCategories(expenses, totalCents);
         renderMiniTrend();
       }
@@ -1062,15 +1078,17 @@
         expenseName.focus();
       });
 
+      window.addEventListener('chart-currency:change', updateSummary);
       showMonth();
     </script>
 
     <script type="module" src="./budget-backup.js"></script>
     <script type="module" src="./limit-summary.js"></script>
+    <script src="./planning-overview.js" defer></script>
     <script src="./navigation.js" defer></script>
     <script type="module" src="./copy-budget.js"></script>
     <script type="module" src="./expense-filters.js"></script>
 
-    
+
   </body>
 </html>

@@ -1,0 +1,37 @@
+/* Shared, theme-aware chart-only currency selector. */
+.chart-fx {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line, #ded7e8);
+  border-radius: 12px;
+  background: var(--surface, var(--page, #f5f2fa));
+  min-width: 0;
+}
+.chart-fx [hidden] { display: none !important; }
+.chart-fx-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+.chart-fx-row label { margin: 0; font-weight: 650; font-size: .9rem; }
+.chart-fx-row :is(select,input) { width: min(100%, 270px); min-width: 0; max-width: 100%; }
+.chart-fx :is(select,input,button) { min-height: 44px; font: inherit; }
+.chart-fx-status, .chart-fx-credit { margin: 0; color: var(--muted,#665b75); font-size: .83rem; overflow-wrap: anywhere; }
+.chart-fx-credit { font-size: .75rem; }
+.chart-fx-credit a { color: var(--green,#6842b0); }
+.chart-fx-manual summary { cursor: pointer; font-weight: 600; font-size: .85rem; min-height: 28px; }
+.chart-fx-manual form { margin-top: 8px; }
+@media (max-width: 600px) {
+  .chart-fx { padding: 10px; }
+  .chart-fx-row :is(select,input) { flex: 1 1 100%; width: 100%; }
+}
+
+/* Keep the currency choice close to its chart, not another dashboard card. */
+.chart-fx {border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:0 0 10px;margin:0 0 12px;}
+.chart-fx[data-source="base"] .chart-fx-status {display:none;}
+.chart-fx > .chart-fx-row {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 10px;}
+.chart-fx > .chart-fx-row select {width:100%;max-width:270px;}
+@media(max-width:600px){.chart-fx-row label{font-size:.8rem}.chart-fx select{font-size:.88rem}}
