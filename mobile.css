@@ -372,14 +372,60 @@
   .budget-home .summary .remaining dd.hero-progress-label span {min-width:0;overflow-wrap:normal;}
   .budget-home .summary .remaining .hero-progress {margin-top:7px;}
 }
-/* Keep preferences in Settings rather than repeating them on the dashboard. */
-@media screen and (max-width:600px){
-  .budget-home .header-tools {grid-template-columns:minmax(0,1fr) minmax(108px,auto);width:100%;}
-  .budget-home .header-tools > div:first-child {grid-column:1;grid-row:1;}
-  .budget-home .header-tools .jump-add {grid-column:2;grid-row:1;width:100%;}
+/* Native WebKit month controls can exceed a narrow grid track on iOS.
+   Separate the month and action on touch screens; keep desktop unchanged. */
+@media screen and (max-width:600px), screen and (pointer:coarse), screen and (hover:none) {
+  .budget-home .header-tools {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+    width:min(100%,270px);
+    min-width:0;
+    max-width:100%;
+    align-items:stretch;
+  }
+  .budget-home .header-tools > div:first-child {
+    grid-column:1/-1;
+    grid-row:1;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+  .budget-home .header-tools #budget-month {
+    display:block;
+    box-sizing:border-box;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    max-inline-size:100%;
+    min-inline-size:0;
+    font-size:1rem;
+  }
+  .budget-home .header-tools #budget-month::-webkit-date-and-time-value {
+    min-width:0;
+    max-width:100%;
+    margin:0;
+    text-align:left;
+  }
+  .budget-home .header-tools .jump-add {
+    grid-column:1/-1;
+    grid-row:2;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    box-sizing:border-box;
+    justify-self:stretch;
+    align-self:stretch;
+  }
 }
-@media screen and (max-width:350px){
-  .budget-home .header-tools {grid-template-columns:minmax(0,1fr);}
-  .budget-home .header-tools > div:first-child {grid-column:1;grid-row:1;}
-  .budget-home .header-tools .jump-add {grid-column:1;grid-row:2;}
+@media screen and (max-width:600px) {
+  .budget-home .header-tools {width:100%;}
+}
+
+/* Keep tablet amount figures readable within the three-card summary. */
+@media screen and (min-width:601px) and (pointer:coarse), screen and (min-width:601px) and (hover:none) {
+  .budget-home .summary > div:not(.remaining) dd:not(.card-note) {
+    font-size:clamp(1.05rem,1.85vw,1.6rem);
+    line-height:1.25;
+  }
 }
