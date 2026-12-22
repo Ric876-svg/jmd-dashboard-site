@@ -56,3 +56,172 @@
     width: 100%;
   }
 }
+
+/* Shared Emerald navigation and page shell. Keep the app coherent when switching tabs. */
+@media screen {
+  body.budget-subpage {
+    --shell-width: 1180px;
+    --surface: #fff;
+    --edge: #d8e3db;
+    --page: #f2f5f0;
+    --muted: #52675f;
+    --mint: #dff2e7;
+    margin: 0;
+    padding: 0;
+    background: var(--page);
+    color: var(--ink);
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #080f0c;
+    --ink: #edf9f2;
+    --muted: #9fb9ac;
+    --line: #294338;
+    --green: #54dca0;
+    --mint: #183b2c;
+    --soft: #142820;
+    --red: #ffb5c2;
+  }
+
+  :root[data-theme="dark"] body.budget-subpage {
+    --page: #080f0c;
+    --surface: #101e18;
+    --edge: #294338;
+    --muted: #9fb9ac;
+    --mint: #183b2c;
+    background: radial-gradient(ellipse at 70% 0%, #152a21 0, #080f0c 55%);
+    min-height: 100vh;
+  }
+
+  .budget-subpage .wrap {
+    width: min(var(--shell-width), calc(100% - 40px));
+    max-width: none;
+    margin-inline: auto;
+  }
+  .budget-subpage header {
+    background: transparent;
+    color: var(--ink);
+    padding: 28px 0 16px;
+  }
+  .budget-subpage .header-content {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 16px;
+  }
+  .budget-subpage header h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    line-height: 1.1;
+    letter-spacing: -.045em;
+  }
+  .budget-subpage header p { color: var(--muted); font-size: .92rem; margin: 6px 0 0; }
+  .budget-subpage header .eyebrow {
+    color: var(--muted);
+    font-size: .72rem;
+    letter-spacing: .12em;
+    font-weight: 750;
+    text-transform: uppercase;
+    margin: 0 0 4px;
+  }
+
+  .budget-subpage main,
+  .budget-subpage .panel {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--edge);
+    border-radius: 18px;
+    box-shadow: 0 12px 28px #07150f0c;
+    padding: clamp(14px, 2.3vw, 22px);
+    margin-top: 0;
+    margin-bottom: 32px;
+  }
+  .budget-subpage.budget-trends main { background: transparent; border: 0; box-shadow: none; padding: 0; }
+  .budget-subpage h2 { font-size: 1.05rem; letter-spacing: -.015em; }
+  .budget-subpage .theme-control { min-width: 145px; }
+  .budget-subpage :is(input, select, button) {
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #849d90;
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+  }
+  .budget-subpage button { font-weight: 650; cursor: pointer; }
+  .budget-subpage :is(.primary, #limits-form > button, #report-tools button) {
+    background: #176247; border-color: #176247; color: white;
+  }
+  .budget-subpage .card,
+  .budget-subpage #recurring-list li,
+  .budget-subpage #report dl div {
+    border: 1px solid var(--edge);
+    border-radius: 14px;
+    background: #f8faf7;
+    min-width: 0;
+  }
+  .budget-subpage #report dl dd { overflow-wrap: anywhere; }
+  .budget-subpage #report dl div:last-child {
+    background: radial-gradient(ellipse at 88% 12%, #3b9974, #19543e 45%, #0e3327 100%);
+    color: white;
+    border-color: #4a9e7d;
+  }
+  .budget-subpage #report dl div:last-child .negative { color: #ffc4d0; }
+  .budget-subpage .spending-chart { border-color: var(--edge); background: #f8faf7; border-radius: 14px; }
+  .budget-subpage .spending-chart { margin-inline: 0; }
+  .budget-subpage .scroll-table, .budget-subpage .table-scroll { max-width: 100%; overflow-x: auto; }
+  [data-theme="dark"] .budget-subpage :is(input, select, button) {
+    background: #172720; border-color: #59776a; color: var(--ink);
+  }
+  [data-theme="dark"] .budget-subpage :is(.primary, #limits-form > button, #report-tools button) {
+    background: #74edb0; border-color: #74edb0; color: #082619;
+  }
+  [data-theme="dark"] .budget-subpage :is(.card, #recurring-list li, .spending-chart, #report dl div:not(:last-child)) {
+    background: #142820;
+  }
+  [data-theme="dark"] .budget-subpage a { color: #a5e6c6; }
+  [data-theme="dark"] .budget-subpage a:focus-visible { outline: 3px solid #a5e6c6; }
+  [data-theme="dark"] .budget-subpage .over-limit { color: var(--red); }
+  body:is(.budget-home,.budget-subpage) .budget-nav { background: #0b251c; border-color: #294338; }
+  body:is(.budget-home,.budget-subpage) .budget-nav a[aria-current="page"] { background:#74edb0; color:#082619; }
+}
+
+@media screen and (min-width: 1000px) {
+  body.budget-subpage { padding-left: 190px; }
+  body.budget-subpage .budget-nav {
+    position: fixed; inset: 0 auto 0 0; z-index: 10; width: 190px;
+    background: #0b251c; border-right: 1px solid #294338; border-bottom: 0;
+  }
+  body.budget-subpage .budget-nav::before {
+    content: 'JMD / SPENDING'; display: block; font-size: .76rem; font-weight: 800;
+    letter-spacing: .09em; color: #c8f9de; margin: 24px 16px 18px;
+  }
+  body.budget-subpage .budget-nav .budget-nav-inner {
+    width: 100%; padding: 0 12px; display: flex; flex-direction: column; align-items: stretch; gap: 4px;
+  }
+  body.budget-subpage .budget-nav a { padding: 10px 12px; }
+}
+
+@media screen and (max-width: 600px) {
+  body.budget-subpage { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+  .budget-subpage .wrap, body.budget-report:has(#report) > main { width: calc(100% - 24px); }
+  .budget-subpage header { padding: 18px 0 12px; }
+  .budget-subpage .header-content { gap: 12px; }
+  .budget-subpage .theme-control { min-width: 0; }
+  .budget-subpage .header-content > div:first-child { flex-basis: 100%; }
+  .budget-subpage .panel, .budget-subpage main { padding: 14px; }
+  .budget-subpage.budget-trends main { padding: 0; }
+  .budget-subpage .tools select { width: 100%; }
+  .budget-subpage #report dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .budget-subpage #report dl div:last-child { grid-column: 1 / -1; }
+}
+
+@media print {
+  :root[data-theme="dark"] { color-scheme: light; --ink:#17362e; --line:#d8e3db; --red:#992a3c; }
+  body.budget-report { color: #17362e; background: #fff; padding: 0; }
+  body.budget-report header { background: #fff; color: #17362e; }
+  body.budget-report header .theme-control, body.budget-report header .eyebrow { display: none; }
+  body.budget-report main { background: #fff; color: #17362e; max-width: none; width: 100%; padding: 0; border:0; box-shadow:none; }
+}
