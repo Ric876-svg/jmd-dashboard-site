@@ -35,3 +35,6 @@
 .chart-fx > .chart-fx-row {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 10px;}
 .chart-fx > .chart-fx-row select {width:100%;max-width:270px;}
 @media(max-width:600px){.chart-fx-row label{font-size:.8rem}.chart-fx select{font-size:.88rem}}
+
+.chart-rate-note {font-size:.76rem;color:var(--muted);margin:4px 0 10px;}
+.chart-rate-note[hidden]{display:none!important}

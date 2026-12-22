@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>JMD Spending Dashboard</title>
+    <title>Spending Dashboard</title>
 
     <style>
       :root {
@@ -535,6 +535,7 @@
 
     <link rel="stylesheet" href="./mobile.css">
     <script src="./appearance.js"></script>
+    <script src="./currency-settings.js"></script>
     <link rel="stylesheet" href="./chart-currency.css">
     <script src="./chart-currency.js"></script>
   </head>
@@ -543,7 +544,7 @@
     <header>
       <div class="wrap header-content">
         <div>
-          <p class="eyebrow">Personal finance · JMD</p>
+          <p class="eyebrow" data-base-label="Personal finance · {currency}">Personal finance · JMD</p>
           <h1>Budget dashboard</h1>
           <p>Track what comes in, what goes out, and what’s left.</p>
         </div>
@@ -554,14 +555,7 @@
           <input id="budget-month" type="month" required>
           </div>
 
-          <div class="theme-control">
-            <label for="theme-toggle">Appearance</label>
-            <select id="theme-toggle">
-              <option value="system">System</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-            </select>
-          </div>
+
           <a class="jump-add" href="#expenses-title">+ Add expense</a>
         </div>
       </div>
@@ -580,7 +574,7 @@
           <dd class="card-note">Recorded expenses for selected month</dd>
         </div>
         <div class="remaining" id="remaining-card">
-          <dt>Remaining this month <span class="card-currency">JMD</span></dt>
+          <dt>Remaining this month <span class="card-currency" data-base-label="{currency}">JMD</span></dt>
           <dd id="summary-remaining" aria-live="polite">—</dd>
           <dd class="card-note">Monthly income minus logged spending</dd>
           <dd class="hero-progress-label"><span id="hero-used-label">Enter income to track progress</span><span id="hero-left-label"></span></dd>
@@ -596,7 +590,7 @@
             <h2 id="donut-title">Spending by category</h2>
           </div>
           <p class="chart-sub">Where your logged spending went this month</p>
-          <div class="chart-fx" data-chart-currency aria-label="Chart currency settings"></div>
+          <p class="chart-sub chart-rate-note" data-chart-currency-note hidden aria-live="polite"></p>
           <div class="donut-layout">
             <div class="donut-ring" id="category-donut" aria-hidden="true">
               <div class="donut-center">
@@ -618,7 +612,7 @@
 </section>
       <section class="panel limit-summary" aria-labelledby="limit-summary-title">
         <div class="limit-summary-header">
-          <h2 id="limit-summary-title">Category budgets (JMD)</h2>
+          <h2 id="limit-summary-title" data-base-label="Category budgets ({currency})">Category budgets (JMD)</h2>
           <a href="./limits.html">Manage limits for this month</a>
         </div>
 
@@ -652,7 +646,7 @@
             </div>
 
             <div>
-              <label for="expense-amount">Amount (JMD)</label>
+              <label for="expense-amount" data-base-label="Amount ({currency})">Amount (JMD)</label>
               <input id="expense-amount" type="number" min="0.01" step="0.01" required>
             </div>
 
@@ -681,7 +675,7 @@
         <section class="panel overview" aria-labelledby="overview-title">
           <h2 id="overview-title">Budget overview</h2>
 
-          <label for="income">Monthly income (JMD)</label>
+          <label for="income" data-base-label="Monthly income ({currency})">Monthly income (JMD)</label>
           <input id="income" type="number" min="0" step="0.01">
 
           <h2>Income used</h2>
@@ -718,11 +712,7 @@
       const storageKey = 'jmd-spending-dashboard:v2';
       const previousStorageKey = 'jmd-spending-dashboard:v1';
 
-      const currency = new Intl.NumberFormat('en-JM', {
-        style: 'currency',
-        currency: 'JMD',
-        currencyDisplay: 'code'
-      });
+      // Base currency formatter is shared by all pages.
 
       const monthInput = document.querySelector('#budget-month');
       const income = document.querySelector('#income');
@@ -785,6 +775,7 @@
         budgets.selectedMonth = selectedMonth;
 
         try {
+          window.BudgetCurrency.assertCurrent();
           const current = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
           // Preserve planning records and other top-level data updated from another tab.
           localStorage.setItem(storageKey, JSON.stringify({
@@ -798,7 +789,7 @@
       }
 
       function money(cents) {
-        return currency.format(cents / 100);
+        return window.BudgetCurrency.format(cents);
       }
 
       function clearForm() {
@@ -982,7 +973,7 @@
           incomeUsedText.textContent = `${percent.toFixed(1)}% of income used`;
           incomeUsed.value = Math.min(percent, 100);
         } else {
-          incomeUsedText.textContent = 'Enter income above JMD 0 to see the percentage.';
+          incomeUsedText.textContent = 'Enter income above ' + window.BudgetCurrency.getBase() + ' 0 to see the percentage.';
           incomeUsed.value = 0;
         }
 
@@ -1081,8 +1072,6 @@
       window.addEventListener('chart-currency:change', updateSummary);
       showMonth();
     </script>
-
-    <script type="module" src="./budget-backup.js"></script>
     <script type="module" src="./limit-summary.js"></script>
     <script src="./planning-overview.js" defer></script>
     <script src="./navigation.js" defer></script>

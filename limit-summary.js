@@ -4,10 +4,7 @@ const emptyMessage = document.querySelector('#limit-summary-empty');
 const list = document.querySelector('#limit-summary-list');
 const template = document.querySelector('#limit-row-template');
 
-const amount = new Intl.NumberFormat('en-JM', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2
-});
+// Use the shared budget currency.
 
 function renderLimits() {
   list.replaceChildren();
@@ -47,9 +44,9 @@ function renderLimits() {
     const bar = row.querySelector('progress');
 
     row.querySelector('h3').textContent = category;
-    row.querySelector('[data-budgeted]').textContent = amount.format(limit / 100);
-    row.querySelector('[data-spent]').textContent = amount.format(spent / 100);
-    row.querySelector('[data-left]').textContent = amount.format(left / 100);
+    row.querySelector('[data-budgeted]').textContent = window.BudgetCurrency.format(limit);
+    row.querySelector('[data-spent]').textContent = window.BudgetCurrency.format(spent);
+    row.querySelector('[data-left]').textContent = window.BudgetCurrency.format(left);
     row.classList.toggle('limit-exceeded', left < 0);
 
     bar.max = limit || 1;

@@ -2,7 +2,7 @@
   'use strict';
   const key = 'jmd-spending-dashboard:v2';
   const $ = id => document.getElementById(id);
-  const money = cents => new Intl.NumberFormat('en-JM',{style:'currency',currency:'JMD',currencyDisplay:'code'}).format(cents/100);
+  const money = cents => window.BudgetCurrency.format(cents);
   const pad = n => String(n).padStart(2,'0');
   const today = () => {const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
   const validMonth = value => /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
@@ -32,6 +32,7 @@
     data.bills ??= [];
     change(data.bills);
     if(!validBills(data.bills))throw new Error('Invalid bills');
+    window.BudgetCurrency.assertCurrent();
     localStorage.setItem(key,JSON.stringify(data));
     window.dispatchEvent(new Event('budget:updated'));
     render();

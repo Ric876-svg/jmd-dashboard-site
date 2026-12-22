@@ -6,8 +6,7 @@
   const field = debt ? 'debts' : 'savingsGoals';
   const term = debt ? 'debt' : 'goal';
   const action = debt ? 'repayment' : 'contribution';
-  const money = new Intl.NumberFormat('en-JM', {style:'currency',currency:'JMD',currencyDisplay:'code'});
-  const fmt = cents => money.format(cents / 100);
+  const fmt = cents => window.BudgetCurrency.format(cents);
   const get = id => document.getElementById(id);
   const form = get('goal-form');
   const name = get('goal-name'), target = get('goal-target'), start = get('goal-start'), due = get('goal-date');
@@ -75,6 +74,7 @@
     // Verify totals before saving and preserve all other root fields.
     sum(state[field].map(g=>g.targetCents));
     sum(state[field].map(progress));
+    window.BudgetCurrency.assertCurrent();
     localStorage.setItem(KEY, JSON.stringify(state));
     window.dispatchEvent(new Event('budget:updated'));
   }

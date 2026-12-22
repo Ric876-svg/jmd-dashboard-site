@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Debt tracker | JMD Spending Dashboard</title>
+<title>Debt tracker | Spending Dashboard</title>
 <style>
 :root{color-scheme:light;--ink:#231b32;--green:#6842b0;--line:#ded7e8;--soft:#f5f2fa}
 *{box-sizing:border-box}
@@ -17,24 +17,24 @@ button{cursor:pointer;font-weight:650}
 <link rel="stylesheet" href="./mobile.css">
 <link rel="stylesheet" href="./goals.css">
 <script src="./appearance.js"></script>
+    <script src="./currency-settings.js"></script>
 </head>
 <body class="budget-subpage budget-goals" data-goal-kind="debt">
 <header>
 <div class="wrap header-content">
-<div><p class="eyebrow">Personal finance / JMD</p><h1>Debt tracker</h1><p>Track balances and repayments without logging the same expense twice.</p></div>
-<div class="theme-control"><label for="theme-toggle">Appearance</label>
-<select id="theme-toggle"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+<div><p class="eyebrow" data-base-label="Personal finance / {currency}">Personal finance / JMD</p><h1>Debt tracker</h1><p>Track balances and repayments without logging the same expense twice.</p></div>
+
 </div>
 </header>
 <main class="wrap">
 <dl class="goal-summary" aria-label="Debt tracker totals">
-<div><dt>Total outstanding</dt><dd id="goal-primary-total">JMD 0.00</dd></div>
-<div><dt>Total repaid</dt><dd id="goal-secondary-total">JMD 0.00</dd></div>
-<div><dt>Total original balance</dt><dd id="goal-tertiary-total">JMD 0.00</dd></div>
+<div><dt>Total outstanding</dt><dd id="goal-primary-total">—</dd></div>
+<div><dt>Total repaid</dt><dd id="goal-secondary-total">—</dd></div>
+<div><dt>Total original balance</dt><dd id="goal-tertiary-total">—</dd></div>
 </dl>
 <section class="panel" aria-labelledby="goal-form-title">
 <h2 id="goal-form-title">Add a debt</h2>
-<p class="goal-help">Use your original amount and any repayments already made. Update balances if interest or fees change the amount owed. Amounts are in Jamaican dollars.</p>
+<p class="goal-help">Use your original amount and any repayments already made. Update balances if interest or fees change the amount owed. Amounts are in your chosen budget currency.</p>
 <form id="goal-form" class="goal-form">
 <div><label for="goal-name">Debt name</label><input id="goal-name" maxlength="80" placeholder="e.g. Credit card" required></div>
 <div><label for="goal-target">Original balance</label><input id="goal-target" type="number" inputmode="decimal" min="0.01" step="0.01" required></div>

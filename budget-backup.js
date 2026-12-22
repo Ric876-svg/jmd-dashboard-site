@@ -29,6 +29,7 @@ const categories = ['Food', 'Transport', 'Bills', 'Debt', 'Personal', 'Other'];
 
 function isValidBudget(data) {
   if (
+    (data?.baseCurrency !== undefined && !window.BudgetCurrency.isSupported(data.baseCurrency)) ||
     typeof data?.selectedMonth !== 'string' ||
     !monthPattern.test(data.selectedMonth) ||
     !data.months ||
@@ -77,7 +78,7 @@ downloadBackup.addEventListener('click', function () {
     const link = document.createElement('a');
 
     link.href = url;
-    link.download = 'jmd-spending-backup.json';
+    link.download = 'budget-' + window.BudgetCurrency.getBase().toLowerCase() + '-backup.json';
     document.body.append(link);
     link.click();
     link.remove();
@@ -114,7 +115,7 @@ backupFile.addEventListener('change', async function () {
       return;
     }
 
-    if (!window.confirm('Replace all saved months on this browser with this backup?')) {
+    if (!window.confirm('Replace all saved months and planning data on this browser with this ' + (backup.data.baseCurrency ?? 'JMD') + ' backup? This also sets the budget currency.')) {
       backupMessage.textContent = 'Restore cancelled.';
       return;
     }
@@ -278,7 +279,7 @@ async function decryptTransfer(envelope, password) {
   if (!isPlainRecord(envelope) || envelope.app !== transferApp ||
       envelope.version !== transferVersion || envelope.kdf !== 'PBKDF2-SHA-256' ||
       envelope.iterations !== transferIterations || envelope.cipher !== 'AES-256-GCM') {
-    throw new Error('Choose a supported encrypted JMD budget transfer file.');
+    throw new Error('Choose a supported encrypted budget transfer file.');
   }
   const salt = transferBase64ToBytes(envelope.salt, 16);
   const iv = transferBase64ToBytes(envelope.iv, 12);
@@ -314,7 +315,7 @@ function downloadTransfer(envelope) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'jmd-budget-transfer-' + new Date().toISOString().slice(0, 10) + '.json';
+  link.download = 'budget-transfer-' + new Date().toISOString().slice(0, 10) + '.json';
   document.body.append(link);
   link.click();
   link.remove();
@@ -410,14 +411,14 @@ transferImport.addEventListener('click', function () {
     const before = localStorage.getItem(budgetStorageKey);
     let envelope;
     try { envelope = JSON.parse(await file.text()); }
-    catch { throw new Error('Choose a valid encrypted JMD budget transfer file.'); }
+    catch { throw new Error('Choose a valid encrypted budget transfer file.'); }
     const data = await decryptTransfer(envelope, password);
     if (localStorage.getItem(budgetStorageKey) !== before) {
       throw new Error('Your current budget changed while unlocking. Please try again.');
     }
     const months = Object.keys(data.months).length;
     if (!window.confirm(
-      'Import this encrypted copy (' + months + ' saved months)? This replaces all budget and planning data on this browser. ' +
+      'Import this encrypted ' + (data.baseCurrency ?? 'JMD') + ' copy (' + months + ' saved months)? This replaces all budget and planning data and sets the base currency on this browser. ' +
       'If you made changes here, cancel and download a backup first.'
     )) {
       transferMessage.textContent = 'Transfer cancelled. Your current budget is unchanged.';

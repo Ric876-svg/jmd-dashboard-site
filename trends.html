@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Spending Trends | JMD Spending Dashboard</title>
+    <title>Spending Trends | Spending Dashboard</title>
 
     <style>
       :root {
@@ -143,6 +143,7 @@
     </style>
     <link rel="stylesheet" href="./mobile.css">
     <script src="./appearance.js"></script>
+    <script src="./currency-settings.js"></script>
     <link rel="stylesheet" href="./chart-currency.css">
     <script src="./chart-currency.js"></script>
   </head>
@@ -151,14 +152,11 @@
     <header>
       <div class="wrap header-content">
         <div>
-          <p class="eyebrow">Personal finance · JMD</p>
+          <p class="eyebrow" data-base-label="Personal finance · {currency}">Personal finance · JMD</p>
           <h1>Spending trends</h1>
           <p>See how your logged spending changes month by month.</p>
         </div>
-        <div class="theme-control">
-            <label for="theme-toggle">Appearance</label>
-            <select id="theme-toggle"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
-          </div>
+
       </div>
     </header>
 
@@ -194,8 +192,8 @@
       <section class="panel" aria-labelledby="comparison-title">
         <h2 id="comparison-title">Monthly comparison</h2>
         <p>Up to six recent months with entries. Months without entries are omitted; a current month may be incomplete.</p>
-        <section class="chart-fx" data-chart-currency aria-label="Chart currency settings"></section>
-        <p id="trends-message" role="status" hidden></p>
+        <p class="chart-rate-note" data-chart-currency-note hidden aria-live="polite"></p>
+          <p id="trends-message" role="status" hidden></p>
 
         <figure class="spending-chart" id="spending-chart" hidden>
           <figcaption>Monthly spending (JMD)</figcaption>
@@ -226,11 +224,7 @@
       const rows = document.querySelector('#month-rows');
       const message = document.querySelector('#trends-message');
 
-      const currency = new Intl.NumberFormat('en-JM', {
-        style: 'currency',
-        currency: 'JMD',
-        currencyDisplay: 'code'
-      });
+      // Base currency formatter is shared by all pages.
 
       const monthFormat = new Intl.DateTimeFormat('en-JM', {
         month: 'long',
@@ -239,7 +233,7 @@
       });
 
       function money(cents) {
-        return currency.format(cents / 100);
+        return window.BudgetCurrency.format(cents);
       }
 
       function showMessage(text) {

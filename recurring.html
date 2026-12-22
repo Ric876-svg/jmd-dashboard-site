@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Recurring Expenses | JMD Spending Dashboard</title>
+    <title>Recurring Expenses | Spending Dashboard</title>
 
     <style>
       :root {
@@ -119,20 +119,18 @@
     </style>
     <link rel="stylesheet" href="./mobile.css">
     <script src="./appearance.js"></script>
+    <script src="./currency-settings.js"></script>
   </head>
 
   <body class="budget-subpage budget-recurring">
     <header>
       <div class="wrap header-content">
         <div>
-          <p class="eyebrow">Personal finance · JMD</p>
+          <p class="eyebrow" data-base-label="Personal finance · {currency}">Personal finance · JMD</p>
           <h1>Recurring expenses</h1>
           <p>Manage regular expense templates and log them when paid.</p>
         </div>
-        <div class="theme-control">
-            <label for="theme-toggle">Appearance</label>
-            <select id="theme-toggle"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
-          </div>
+
       </div>
     </header>
 
@@ -146,7 +144,7 @@
         </div>
 
         <div>
-          <label for="template-amount">Amount (JMD)</label>
+          <label for="template-amount" data-base-label="Amount ({currency})">Amount (JMD)</label>
           <input id="template-amount" type="number" min="0.01" step="0.01" required>
         </div>
 
@@ -183,11 +181,7 @@
 
     <script>
       const storageKey = 'jmd-spending-dashboard:v2';
-      const currency = new Intl.NumberFormat('en-JM', {
-        style: 'currency',
-        currency: 'JMD',
-        currencyDisplay: 'code'
-      });
+      // Base currency formatter is shared by all pages.
 
       const templateForm = document.querySelector('#template-form');
       const nameInput = document.querySelector('#template-name');
@@ -209,6 +203,7 @@
       }
 
       function saveBudgets(data) {
+        window.BudgetCurrency.assertCurrent();
         localStorage.setItem(storageKey, JSON.stringify(data));
       }
 
@@ -225,7 +220,7 @@
 
           details.textContent =
             template.name + ' · ' + template.category + ' — ' +
-            currency.format(template.cents / 100);
+            window.BudgetCurrency.format(template.cents);
 
           remove.type = 'button';
           remove.textContent = 'Remove template';

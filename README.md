@@ -1,6 +1,6 @@
-# JMD Spending Dashboard
+# Spending Dashboard
 
-A monthly budget and financial planning dashboard for Jamaican dollars.
+A monthly budget and financial planning dashboard. Starts in Jamaican dollars with a selectable budget currency.
 
 ## Run it
 
@@ -20,10 +20,17 @@ A monthly budget and financial planning dashboard for Jamaican dollars.
 | Savings goals | Set savings targets and deadlines, record contributions and view progress. |
 | Monthly report | Review itemized expenses and print or save a report. |
 | Recurring expenses | Save templates and log them in a month when paid. |
+| Settings | Appearance, budget and chart currencies, backup and encrypted device transfer. |
 
 Bills, debts and savings are planning records only: their progress does not automatically add expenses, to prevent double counting. Log actual spending separately once.
 
-On phones, use the More menu to access debt, savings, reports and recurring templates.
+On phones, use the More menu to access debt, savings, reports, recurring templates and Settings.
+
+## Currency preferences
+
+In Settings choose your main budget currency. Existing JMD records keep their original currency until you preview and explicitly confirm conversion at your entered rate. A downloadable pre-change backup is retained locally. The app uses two decimal places for all budget currencies.
+
+The chart display currency is independent: it uses an indicative online rate from ExchangeRate-API or a manual rate. One rate is applied to every shown month for comparison; historic exchange rates are not implied. The app requests only a currency code, never budget amounts. If a rate is unavailable, charts remain in the budget currency until a valid rate is supplied.
 
 ## Storage, backup and device transfer
 

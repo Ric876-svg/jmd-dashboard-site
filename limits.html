@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Spending Limits | JMD Spending Dashboard</title>
+    <title>Spending Limits | Spending Dashboard</title>
 
     <style>
       :root {
@@ -108,27 +108,25 @@
     </style>
     <link rel="stylesheet" href="./mobile.css"> 
     <script src="./appearance.js"></script>
+    <script src="./currency-settings.js"></script>
   </head>
 
   <body class="budget-subpage budget-limits">
     <header>
       <div class="wrap header-content">
         <div>
-          <p class="eyebrow">Personal finance · JMD</p>
+          <p class="eyebrow" data-base-label="Personal finance · {currency}">Personal finance · JMD</p>
           <h1>Spending targets</h1>
           <p>Set monthly category budgets and monitor how much is left.</p>
         </div>
-        <div class="theme-control">
-            <label for="theme-toggle">Appearance</label>
-            <select id="theme-toggle"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
-          </div>
+
       </div>
     </header>
 
     <main class="wrap">
       <label for="limits-month">Budget month</label>
       <input id="limits-month" type="month" required>
-      <p>Set a limit in JMD. Leave a field blank to remove that category’s limit.</p>
+      <p data-base-label="Set a limit in {currency}. Leave a field blank to remove that category’s limit.">Set a limit in JMD. Leave a field blank to remove that category’s limit.</p>
 
       <form id="limits-form">
         <div id="limit-cards"></div>
@@ -141,11 +139,7 @@
     <script>
       const storageKey = 'jmd-spending-dashboard:v2';
       const categories = ['Food', 'Transport', 'Bills', 'Debt', 'Personal', 'Other'];
-      const currency = new Intl.NumberFormat('en-JM', {
-        style: 'currency',
-        currency: 'JMD',
-        currencyDisplay: 'code'
-      });
+      // Base currency formatter is shared by all pages.
 
       const monthInput = document.querySelector('#limits-month');
       const form = document.querySelector('#limits-form');
@@ -161,7 +155,7 @@
       }
 
       function money(cents) {
-        return currency.format(cents / 100);
+        return window.BudgetCurrency.format(cents);
       }
 
       function render() {
@@ -204,7 +198,7 @@
           input.value = limit === undefined ? '' : (limit / 100).toFixed(2);
 
           label.htmlFor = input.id;
-          label.textContent = category + ' limit (JMD)';
+          label.textContent = category + ' limit (' + window.BudgetCurrency.getBase() + ')';
 
           card.append(title, comparison, label, input);
           cards.append(card);
@@ -235,6 +229,7 @@
           }
 
           budget.limits = limits;
+          window.BudgetCurrency.assertCurrent();
           localStorage.setItem(storageKey, JSON.stringify(data));
           render();
           message.textContent = 'Limits saved for ' + monthInput.value + '.';

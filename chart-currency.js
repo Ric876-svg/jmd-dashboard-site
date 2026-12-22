@@ -106,12 +106,22 @@
     }
   }
 
+  function updateChartNotes() {
+    for(const note of document.querySelectorAll('[data-chart-currency-note]')){
+      note.hidden=active.source==='base';
+      if(active.source==='fallback') note.textContent='Rate unavailable. Chart shown in '+base+'.';
+      else if(active.source==='manual') note.textContent='Converted using your manual '+base+' to '+active.code+' rate.';
+      else if(active.source==='online') note.textContent='Indicative conversion to '+active.code+' as of '+dateText(active.asOf)+(active.stale?' (cached).':'.');
+      else note.textContent='';
+    }
+  }
   function apply(force = false) {
     const next = resolve();
     const changed = active.code !== next.code || active.rate !== next.rate;
     active = next;
     if (changed) formatted = {};
     updateControls();
+    updateChartNotes();
     if (changed || force) window.dispatchEvent(new Event('chart-currency:change'));
   }
 
@@ -204,7 +214,7 @@
   function mount() {
     syncBase();
     const host = document.querySelector('[data-chart-currency]');
-    if (!host) return;
+    if (!host) {apply();refresh();return;}
     host.innerHTML = `<div class="chart-fx-row">
       <label for="chart-fx-select">Chart currency</label>
       <select id="chart-fx-select"></select>
@@ -267,5 +277,18 @@
   });
   document.addEventListener('DOMContentLoaded', mount);
   window.addEventListener('budget-currency:change', syncBase);
-  window.addEventListener('pageshow', syncBase);
+  function syncPreferences() {
+    syncBase();
+    const next=read(PREF_KEY);
+    if(next && (next.code===null||codeOk(next.code))) {
+      if(next.manual && (next.manual.code!==next.code||!codeOk(next.manual.base)||!rateOk(next.manual.rate)||!timeOk(next.manual.asOf)))next.manual=null;
+      prefs=next;
+    } else {prefs={code:null,manual:null};}
+    cache=validateCache(read(cacheKey(base)),base);
+    lastAttempt=Number(read(attemptKey(base)))||0;
+    apply(true);
+    refresh();
+  }
+  window.addEventListener('pageshow', syncPreferences);
+  window.addEventListener('storage', event=>{if(event.key===PREF_KEY||event.key===cacheKey(base))syncPreferences();});
 })();

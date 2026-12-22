@@ -372,3 +372,14 @@
   .budget-home .summary .remaining dd.hero-progress-label span {min-width:0;overflow-wrap:normal;}
   .budget-home .summary .remaining .hero-progress {margin-top:7px;}
 }
+/* Keep preferences in Settings rather than repeating them on the dashboard. */
+@media screen and (max-width:600px){
+  .budget-home .header-tools {grid-template-columns:minmax(0,1fr) minmax(108px,auto);width:100%;}
+  .budget-home .header-tools > div:first-child {grid-column:1;grid-row:1;}
+  .budget-home .header-tools .jump-add {grid-column:2;grid-row:1;width:100%;}
+}
+@media screen and (max-width:350px){
+  .budget-home .header-tools {grid-template-columns:minmax(0,1fr);}
+  .budget-home .header-tools > div:first-child {grid-column:1;grid-row:1;}
+  .budget-home .header-tools .jump-add {grid-column:1;grid-row:2;}
+}

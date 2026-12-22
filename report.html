@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Monthly Report | JMD Spending Dashboard</title>
+    <title>Monthly Report | Spending Dashboard</title>
 
     <style>
       :root {
@@ -123,20 +123,18 @@
     </style>
     <link rel="stylesheet" href="./mobile.css">    
     <script src="./appearance.js"></script>
+    <script src="./currency-settings.js"></script>
   </head>
 
   <body class="budget-subpage budget-report">
     <header>
       <div class="wrap header-content">
         <div>
-          <p class="eyebrow">Personal finance · JMD</p>
+          <p class="eyebrow" data-base-label="Personal finance · {currency}">Personal finance · JMD</p>
           <h1>Monthly spending report</h1>
           <p>Review your monthly totals, expenses and exports.</p>
         </div>
-        <div class="theme-control">
-            <label for="theme-toggle">Appearance</label>
-            <select id="theme-toggle"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
-          </div>
+
       </div>
     </header>
 
@@ -178,7 +176,7 @@
               <tr>
                 <th scope="col">Expense</th>
                 <th scope="col">Category</th>
-                <th scope="col">Amount (JMD)</th>
+                <th scope="col" data-base-label="Amount ({currency})">Amount (JMD)</th>
               </tr>
             </thead>
             <tbody id="report-rows"></tbody>
@@ -197,11 +195,7 @@
       const noExpenses = document.querySelector('#no-expenses');
       const message = document.querySelector('#report-message');
 
-      const currency = new Intl.NumberFormat('en-JM', {
-        style: 'currency',
-        currency: 'JMD',
-        currencyDisplay: 'code'
-      });
+      // Base currency formatter is shared by all pages.
 
       const monthFormat = new Intl.DateTimeFormat('en-JM', {
         month: 'long',
@@ -214,7 +208,7 @@
       }
 
       function money(cents) {
-        return currency.format(cents / 100);
+        return window.BudgetCurrency.format(cents);
       }
 
       function renderMonth(budget) {

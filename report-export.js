@@ -46,7 +46,7 @@ exportButton.addEventListener('click', function () {
       return;
     }
 
-    const lines = ['Month,Expense,Category,Amount (JMD)'];
+    const lines = ['Month,Expense,Category,Amount (' + window.BudgetCurrency.getBase() + ')'];
 
     for (const expense of expenses) {
       lines.push([
@@ -65,7 +65,7 @@ exportButton.addEventListener('click', function () {
     const link = document.createElement('a');
 
     link.href = url;
-    link.download = 'jmd-expenses-' + month + '.csv';
+    link.download = window.BudgetCurrency.getBase().toLowerCase() + '-expenses-' + month + '.csv';
     document.body.append(link);
     link.click();
     link.remove();

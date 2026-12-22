@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings | Spending Dashboard</title>
+<style>
+:root{color-scheme:light;--page:#f5f2fa;--ink:#231b32;--muted:#665b75;--green:#6842b0;--line:#ded7e8;--mint:#ede4fa;--red:#992a3c;--soft:#f6f3fa}
+*{box-sizing:border-box}body{margin:0;font:1rem/1.5 "Segoe UI",Arial,sans-serif}
+[hidden]{display:none!important}
+.budget-settings main{display:grid;gap:12px}
+.budget-subpage.budget-settings main{background:transparent;border:0;box-shadow:none;padding:0;max-width:900px}
+.budget-subpage.budget-settings .panel{margin:0;min-width:0}
+.budget-settings .panel h2{margin:0 0 6px}
+.budget-settings .panel h3{font-size:1rem}
+.budget-settings p{color:var(--muted);font-size:.9rem;margin:6px 0 12px}
+.budget-settings label{display:block;font-size:.88rem;font-weight:650;margin:4px 0}
+.budget-settings :is(input,select){width:100%;max-width:420px;min-width:0}
+.budget-settings :is(input,select,button){min-height:44px}
+.budget-settings a{color:var(--green)}
+.budget-settings .form-actions{display:flex;flex-wrap:wrap;gap:8px}
+.budget-settings .form-actions button{flex:1 1 160px}
+.budget-settings summary{cursor:pointer;font-weight:650;padding:7px 0}
+.budget-settings .chart-fx{border:0;margin:0;padding:0}
+.budget-settings .chart-fx >.chart-fx-row{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.budget-settings .chart-fx >.chart-fx-row select{max-width:420px}
+.budget-settings .chart-fx[data-source=base] .chart-fx-status{display:block}
+.budget-settings :focus-visible{outline:3px solid var(--green);outline-offset:2px}
+</style>
+<link rel="stylesheet" href="./mobile.css"><link rel="stylesheet" href="./chart-currency.css">
+<script src="./appearance.js"></script>
+<script src="./currency-settings.js"></script>
+<script src="./chart-currency.js"></script>
+</head>
+<body class="budget-subpage budget-settings">
+<header><div class="wrap header-content"><div><p class="eyebrow">Personal finance</p><h1>Settings</h1><p>Make the tracker yours. Manage appearance, currencies and your saved data.</p></div></div></header>
+<main class="wrap">
+  <section class="panel" aria-labelledby="appearance-title">
+    <h2 id="appearance-title">Appearance</h2><p>Choose how the tracker looks across every tab.</p>
+    <label for="theme-toggle">Theme</label><select id="theme-toggle"><option value="system">Follow system</option><option value="light">Light</option><option value="dark">Dark</option></select>
+  </section>
+  <section class="panel" id="base-currency-settings" aria-label="Main budget currency"></section>
+  <section class="panel" aria-labelledby="chart-settings-title">
+    <h2 id="chart-settings-title">Chart display currency</h2><p>Compare spending in a different currency without changing the amounts stored in your budget.</p>
+    <div class="chart-fx" data-chart-currency></div>
+  </section>
+</main>
+<script type="module" src="./budget-backup.js"></script>
+<script src="./navigation.js" defer></script>
+</body></html>

@@ -99,6 +99,7 @@ form.addEventListener('submit', function (event) {
     };
     data.selectedMonth = targetMonth;
 
+    window.BudgetCurrency.assertCurrent();
     localStorage.setItem(storageKey, JSON.stringify(data));
     window.location.reload();
   } catch {
