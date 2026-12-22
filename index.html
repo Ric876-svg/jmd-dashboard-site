@@ -237,12 +237,58 @@
         accent-color: var(--green);
       }
 
-      #category-list,
-      #limit-summary-list {
-        gap: 12px;
+      #category-list { gap: 12px; }
+
+      .limit-summary { margin-top: 16px; }
+
+      .limit-summary-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 4px 16px;
       }
 
-      #limit-summary-list { margin-bottom: 14px; }
+      .limit-summary-header h2 { margin: 0; }
+
+      #limit-summary-list:not(:empty) { margin-top: 14px; }
+
+      .limit-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+        align-items: center;
+        gap: 8px 16px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+
+      .limit-row h3 {
+        margin: 0;
+        font-size: 1rem;
+        overflow-wrap: anywhere;
+      }
+
+      .limit-row dl {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px 10px;
+        margin: 0;
+      }
+
+      .limit-row dt {
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+
+      .limit-row dd {
+        margin: 0;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+      }
+
+      .limit-row progress { grid-column: 1 / -1; }
 
       .category-heading {
         display: flex;
@@ -258,7 +304,7 @@
         margin-top: 4px;
       }
 
-      .limit-exceeded,
+      .limit-exceeded [data-left],
       #storage-message {
         color: var(--red);
       }
@@ -345,6 +391,8 @@
       }
 
       @media (max-width: 600px) {
+        .limit-row { grid-template-columns: minmax(0, 1fr); }
+
         .summary {
           grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 8px;
@@ -460,6 +508,30 @@
           <p id="storage-message" role="status"></p>
         </section>
       </div>
+
+      <section class="panel limit-summary" aria-labelledby="limit-summary-title">
+        <div class="limit-summary-header">
+          <h2 id="limit-summary-title">Category budgets (JMD)</h2>
+          <a href="./limits.html">Manage limits for this month</a>
+        </div>
+
+        <p id="limit-summary-empty" class="muted" role="status">
+          Set a category limit to see how much you have left.
+        </p>
+        <ul id="limit-summary-list" role="list"></ul>
+
+        <template id="limit-row-template">
+          <li class="limit-row">
+            <h3></h3>
+            <dl>
+              <div><dt>Budgeted</dt><dd data-budgeted></dd></div>
+              <div><dt>Spent</dt><dd data-spent></dd></div>
+              <div><dt>Left</dt><dd data-left></dd></div>
+            </dl>
+            <progress aria-hidden="true"></progress>
+          </li>
+        </template>
+      </section>
 
       <p><a href="./trends.html">View spending trends →</a></p>
       <p><a href="./limits.html">Set spending limits →</a></p>
