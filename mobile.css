@@ -225,3 +225,89 @@
   body.budget-report header .theme-control, body.budget-report header .eyebrow { display: none; }
   body.budget-report main { background: #fff; color: #17362e; max-width: none; width: 100%; padding: 0; border:0; box-shadow:none; }
 }
+
+
+/* Phone-first refinements: keep native date controls inside their own row. */
+@media screen and (max-width: 600px) {
+  .budget-home header { padding: 14px 0 10px; }
+  .budget-home .header-content { gap: 10px; }
+  .budget-home .header-content > div:first-child { flex: 1 1 100%; min-width: 0; }
+  .budget-home header .eyebrow { margin-bottom: 3px; }
+  .budget-home header h1 { font-size: clamp(1.45rem, 6vw, 1.85rem); }
+  .budget-home header .header-content > div:first-child > p:not(.eyebrow) { display: none; }
+
+  .budget-home .header-tools {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 8px 10px;
+  }
+  .budget-home .header-tools > div { min-width: 0; max-width: 100%; }
+  .budget-home .header-tools > div:first-child { grid-column: 1 / -1; width: 100%; }
+  .budget-home .header-tools .theme-control { grid-column: 1; grid-row: 2; margin: 0; }
+  .budget-home .header-tools .jump-add {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    padding-inline: 8px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+  }
+  body:is(.budget-home, .budget-subpage) :is(input[type="month"], #theme-toggle) {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    font-size: 1rem;
+  }
+  body:is(.budget-home, .budget-subpage) input[type="month"]::-webkit-date-and-time-value {
+    min-width: 0;
+    text-align: left;
+    margin: 0;
+  }
+  .budget-subpage .theme-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+  }
+  .budget-subpage .theme-control label { margin: 0; flex: 0 0 auto; }
+  .budget-subpage .theme-control #theme-toggle { flex: 1 1 0; width: auto; }
+
+  .budget-home .summary { margin-bottom: 10px; }
+  .budget-home .summary > div { padding: 12px; }
+  .budget-home .summary > div:not(.remaining) { min-height: 76px; }
+  .budget-home .summary > div:not(.remaining) .card-note { display: none; }
+  .budget-home .summary .remaining { min-height: 116px; }
+  .budget-home .summary .remaining dd:not(.card-note) { margin-top: 9px; }
+  .budget-home .summary .remaining .card-note { margin-top: 6px; }
+  .budget-home .insights, .budget-home .dashboard { gap: 10px; }
+  .budget-home .insights { margin-bottom: 10px; }
+  .budget-home .bar-track { height: 82px; }
+  .budget-home .mini-bars li { font-size: .75rem; }
+  .budget-home .bar-value { font-size: .75rem; }
+  .budget-home .limit-row { gap: 6px; padding: 10px; }
+  .budget-home .limit-row dl { gap: 4px 6px; }
+  .budget-home .limit-row dt { font-size: .75rem; }
+  .budget-home .limit-row dd { font-size: .82rem; }
+  .budget-home :is(.chart-heading, .limit-summary-header) { gap: 6px 10px; }
+  .budget-home .panel { padding: 12px; }
+}
+
+/* Even very narrow devices retain two readable, separate controls. */
+@media screen and (max-width: 350px) {
+  .budget-home .header-tools { gap: 8px; }
+  .budget-home .header-tools .jump-add { font-size: .875rem; }
+  .budget-home .summary > div:not(.remaining) dd { font-size: 1rem; }
+  .budget-home .mini-bars { gap: 3px; }
+  .budget-home .bar-value { overflow-wrap: anywhere; }
+}
