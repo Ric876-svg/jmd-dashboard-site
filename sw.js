@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const cachePrefix = 'jmd-spending-dashboard:' + scope + ':';
-const cacheName = cachePrefix + 'v24-savings-buckets';
+const cacheName = cachePrefix + 'v25-dashboard-polish';
 
 const appFiles = [
   './',
@@ -30,6 +30,7 @@ const appFiles = [
   './currency-settings.js',
   './budget-backup.js',
   './planning-overview.js',
+  './spending-insight.js',
   './chart-currency.js',
   './chart-currency.css',
   './copy-budget.js',

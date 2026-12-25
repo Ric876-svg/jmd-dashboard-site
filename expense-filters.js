@@ -2,8 +2,7 @@ const expenseList = document.querySelector('#expense-list');
 const expenseForm = document.querySelector('#expense-form');
 
 const controls = document.createElement('div');
-controls.className = 'form-actions';
-controls.style.marginBottom = '12px';
+controls.className = 'expense-filter-controls';
 
 controls.innerHTML = `
   <div>
@@ -41,7 +40,7 @@ function applyFilters() {
 
   for (const row of rows) {
     const name = row.querySelector('.expense-details strong').textContent.toLowerCase();
-    const rowCategory = row.querySelector('.expense-details small').textContent;
+    const rowCategory = row.querySelector('.expense-category').textContent;
     const matchesName = name.includes(search);
     const matchesCategory = category === '' || rowCategory === category;
 
@@ -51,6 +50,8 @@ function applyFilters() {
       matching += 1;
     }
   }
+
+  document.querySelector('#expense-table').hidden = matching === 0;
 
   const filterActive = search !== '' || category !== '';
   filterMessage.hidden = !filterActive || rows.length === 0;
