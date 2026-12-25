@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const cachePrefix = 'jmd-spending-dashboard:' + scope + ':';
-const cacheName = cachePrefix + 'v21-grouped-tools';
+const cacheName = cachePrefix + 'v22-segmented-progress';
 
 const appFiles = [
   './',

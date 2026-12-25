@@ -616,11 +616,25 @@
         </section>
 
       <section class="panel planning-overview" aria-labelledby="planning-progress-title">
-  <div class="chart-heading"><h2 id="planning-progress-title">Your progress</h2><span class="chart-sub">Bills this month · goals overall</span></div>
-  <div class="planning-progress-row"><div><a href="./bills.html">Bills paid</a><span id="plan-bills-label">Not set</span></div><progress id="plan-bills-progress" max="100" value="0" aria-label="Scheduled bills paid this month"></progress></div>
-  <div class="planning-progress-row"><div><a href="./savings.html">Savings goals</a><span id="plan-savings-label">Not set</span></div><progress id="plan-savings-progress" max="100" value="0" aria-label="Overall savings progress"></progress></div>
-  <div class="planning-progress-row"><div><a href="./debts.html">Debt payoff</a><span id="plan-debts-label">Not set</span></div><progress id="plan-debts-progress" max="100" value="0" aria-label="Overall debt payoff progress"></progress></div>
-</section>
+        <div class="chart-heading"><h2 id="planning-progress-title">Your progress</h2><span class="chart-sub">Bills this month · goals overall</span></div>
+        <div class="progress-tab-list" id="progress-tab-list" role="tablist" aria-label="Choose progress metric">
+          <button id="progress-tab-bills" role="tab" type="button" aria-selected="true" aria-controls="progress-panel-bills">Bills</button>
+          <button id="progress-tab-savings" role="tab" type="button" aria-selected="false" aria-controls="progress-panel-savings" tabindex="-1">Savings</button>
+          <button id="progress-tab-debts" role="tab" type="button" aria-selected="false" aria-controls="progress-panel-debts" tabindex="-1">Debt</button>
+        </div>
+        <section class="progress-tab-panel" data-progress-type="bills" id="progress-panel-bills" role="tabpanel" aria-labelledby="progress-tab-bills">
+          <div class="progress-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="progress-ring-track" cx="60" cy="60" r="46"/><circle id="plan-bills-ring" class="progress-ring-fill" cx="60" cy="60" r="46" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div class="progress-ring-center"><strong id="plan-bills-label" class="progress-ring-number">—</strong><span id="plan-bills-ring-note">Not set</span></div></div>
+          <div class="progress-detail"><h3>Bills paid this month</h3><strong class="progress-total" id="plan-bills-amount">—</strong><span class="progress-subtotal" id="plan-bills-target"></span><p class="progress-note" id="plan-bills-note">No target set yet.</p><progress id="plan-bills-progress" max="100" value="0" aria-label="Bills paid this month"></progress><a class="progress-link" href="./bills.html">View bills →</a></div>
+        </section>
+        <section class="progress-tab-panel" data-progress-type="savings" id="progress-panel-savings" role="tabpanel" aria-labelledby="progress-tab-savings" hidden>
+          <div class="progress-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="progress-ring-track" cx="60" cy="60" r="46"/><circle id="plan-savings-ring" class="progress-ring-fill" cx="60" cy="60" r="46" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div class="progress-ring-center"><strong id="plan-savings-label" class="progress-ring-number">—</strong><span id="plan-savings-ring-note">Not set</span></div></div>
+          <div class="progress-detail"><h3>Savings progress</h3><strong class="progress-total" id="plan-savings-amount">—</strong><span class="progress-subtotal" id="plan-savings-target"></span><p class="progress-note" id="plan-savings-note">No target set yet.</p><progress id="plan-savings-progress" max="100" value="0" aria-label="Savings progress"></progress><a class="progress-link" href="./savings.html">View savings goals →</a></div>
+        </section>
+        <section class="progress-tab-panel" data-progress-type="debts" id="progress-panel-debts" role="tabpanel" aria-labelledby="progress-tab-debts" hidden>
+          <div class="progress-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="progress-ring-track" cx="60" cy="60" r="46"/><circle id="plan-debts-ring" class="progress-ring-fill" cx="60" cy="60" r="46" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div class="progress-ring-center"><strong id="plan-debts-label" class="progress-ring-number">—</strong><span id="plan-debts-ring-note">Not set</span></div></div>
+          <div class="progress-detail"><h3>Debt payoff</h3><strong class="progress-total" id="plan-debts-amount">—</strong><span class="progress-subtotal" id="plan-debts-target"></span><p class="progress-note" id="plan-debts-note">No target set yet.</p><progress id="plan-debts-progress" max="100" value="0" aria-label="Debt payoff"></progress><a class="progress-link" href="./debts.html">View debts →</a></div>
+        </section>
+      </section>
       <section class="panel limit-summary" aria-labelledby="limit-summary-title">
         <div class="limit-summary-header">
           <h2 id="limit-summary-title" data-base-label="Category budgets ({currency})">Category budgets (JMD)</h2>

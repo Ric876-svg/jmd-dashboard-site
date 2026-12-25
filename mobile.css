@@ -774,3 +774,52 @@
 
 /* Keep grouped tool titles readable, with lavender reserved for icons and accents. */
 @media screen { :root[data-theme] .budget-more .more-tool {color:var(--ink)} }
+
+
+/* Your Progress: compact animated, accessible segmented tabs. */
+@media screen {
+  .budget-home .progress-tab-list{--progress-active:0;position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;border:1px solid var(--premium-sub-edge,var(--line));border-radius:13px;background:var(--premium-inset,var(--soft));margin:14px 0 16px}
+  .budget-home .progress-tab-list::before{content:'';position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);background:var(--green);border-radius:10px;transform:translateX(calc(var(--progress-active) * 100%));transition:transform .26s cubic-bezier(.25,.8,.25,1);z-index:-1;pointer-events:none}
+  .budget-home .progress-tab-list button{padding:7px 3px;min-height:40px;min-width:0;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:.86rem;font-weight:650;transition:color .2s ease;text-align:center}
+  .budget-home .progress-tab-list button[aria-selected=true]{background:transparent;color:#fff}
+  :root[data-theme="dark"] .budget-home .progress-tab-list button[aria-selected=true]{background:transparent;color:#21162f}
+  .budget-home .progress-tab-panel{--progress-accent:var(--green);display:grid;grid-template-columns:minmax(85px,120px) minmax(0,1fr);gap:16px;align-items:center;min-width:0}
+  .budget-home .progress-tab-panel[data-progress-type=bills]{--progress-accent:var(--success)}
+  .budget-home .progress-tab-panel[data-progress-type=debts]{--progress-accent:var(--secondary-chart)}
+  .budget-home .progress-tab-panel[hidden]{display:none!important}
+  .budget-home .progress-tab-panel:not([hidden]){animation:progress-tab-in .2s ease-out both}
+  @keyframes progress-tab-in{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  .budget-home .progress-ring{position:relative;aspect-ratio:1;display:grid;place-items:center;min-width:0}
+  .budget-home .progress-ring svg{width:100%;height:100%;grid-area:1/1;transform:rotate(-90deg);overflow:visible}
+  .budget-home .progress-ring-track,.budget-home .progress-ring-fill{fill:none;stroke-width:10}
+  .budget-home .progress-ring-track{stroke:var(--progress-track)}
+  .budget-home .progress-ring-fill{stroke:var(--progress-accent);stroke-linecap:round;transition:stroke-dashoffset .5s cubic-bezier(.25,.8,.25,1),opacity .15s}
+  .budget-home .progress-tab-panel[data-zero=true] .progress-ring-fill{opacity:0}
+  .budget-home .progress-ring-center{grid-area:1/1;display:grid;text-align:center;gap:2px;min-width:0;max-width:100%}
+  .budget-home .progress-ring-number{color:var(--ink);font-size:clamp(1.12rem,2.5vw,1.6rem);line-height:1.05;font-weight:740;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .budget-home #plan-bills-label.progress-ring-number{color:var(--ink)}
+  .budget-home .progress-ring-center span{color:var(--muted);font-size:.67rem;line-height:1.2}
+  .budget-home .progress-detail{min-width:0}
+  .budget-home .progress-detail h3{margin:0 0 5px;font-size:.94rem;line-height:1.25}
+  .budget-home .progress-total{display:block;font-weight:700;font-size:clamp(.9rem,1.45vw,1.14rem);font-variant-numeric:tabular-nums;letter-spacing:-.02em;overflow-wrap:anywhere;line-height:1.3}
+  .budget-home .progress-subtotal{display:block;font-size:.78rem;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+  .budget-home .progress-subtotal:empty{display:none}
+  .budget-home .progress-note{margin:5px 0 8px;color:var(--muted);font-size:.78rem;line-height:1.4;overflow-wrap:anywhere}
+  .budget-home .progress-detail progress{display:block;width:100%;height:7px;accent-color:var(--progress-accent);appearance:none;border:0;border-radius:10px;overflow:hidden;background:var(--progress-track)}
+  .budget-home .progress-detail progress::-webkit-progress-bar{background:var(--progress-track);border-radius:10px}
+  .budget-home .progress-detail progress::-webkit-progress-value{background:var(--progress-accent);border-radius:10px;transition:width .45s ease}
+  .budget-home .progress-detail progress::-moz-progress-bar{background:var(--progress-accent);border-radius:10px}
+  .budget-home .progress-link{display:inline-block;margin-top:9px;font-weight:620;font-size:.8rem;color:var(--green);text-decoration:none}
+  .budget-home .progress-link:hover{text-decoration:underline}
+}
+@media screen and (max-width:600px){
+  .budget-home .progress-tab-panel{grid-template-columns:minmax(82px,108px) minmax(0,1fr);gap:12px}
+  .budget-home .progress-tab-list{margin:11px 0 14px}
+}
+@media screen and (max-width:350px){
+  .budget-home .progress-tab-panel{grid-template-columns:90px minmax(0,1fr);gap:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .budget-home .progress-tab-list::before,.budget-home .progress-tab-list button,.budget-home .progress-ring-fill,.budget-home .progress-detail progress::-webkit-progress-value{transition:none}
+  .budget-home .progress-tab-panel:not([hidden]){animation:none}
+}
