@@ -536,6 +536,8 @@
     <link rel="stylesheet" href="./mobile.css">
     <script src="./appearance.js"></script>
     <script src="./currency-settings.js"></script>
+    <script src="./pay-cycle.js"></script>
+    <script>try { if (new URLSearchParams(location.search).get("view") !== "monthly" && BudgetPayCycle.config(BudgetPayCycle.read()).mode === "fortnightly") location.replace("./paydays.html"); } catch {}</script>
     <link rel="stylesheet" href="./chart-currency.css">
     <script src="./chart-currency.js"></script>
   </head>
@@ -662,6 +664,7 @@
               </select>
             </div>
 
+            <div class="full-width"><label for="expense-date">Expense date (optional)</label><input id="expense-date" type="date"><small class="muted">Add a date to include this expense in its 14-day pay cycle.</small></div>
             <div class="form-actions full-width">
               <button class="primary" id="save-expense" type="submit">Add expense</button>
               <button id="cancel-edit" type="button" hidden>Cancel edit</button>
@@ -720,6 +723,7 @@
       const expenseName = document.querySelector('#expense-name');
       const expenseAmount = document.querySelector('#expense-amount');
       const expenseCategory = document.querySelector('#expense-category');
+      const expenseDate = document.querySelector('#expense-date');
       const saveExpense = document.querySelector('#save-expense');
       const cancelEdit = document.querySelector('#cancel-edit');
       const expenseList = document.querySelector('#expense-list');
@@ -761,7 +765,8 @@
         }
       }
 
-      const budgets = loadBudgets();
+      let budgets = loadBudgets();
+      let lastSavedMonths = JSON.stringify(budgets.months);
       let selectedMonth = budgets.selectedMonth;
       let editingIndex = null;
       let lastRemovedExpense = null;
@@ -777,14 +782,16 @@
         try {
           window.BudgetCurrency.assertCurrent();
           const current = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
+          if (current.months && JSON.stringify(current.months) !== lastSavedMonths) { throw Error('Budget changed in another tab. Reload before making changes.'); }
           // Preserve planning records and other top-level data updated from another tab.
           localStorage.setItem(storageKey, JSON.stringify({
             ...budgets, ...current, selectedMonth: budgets.selectedMonth, months: budgets.months
           }));
+          lastSavedMonths = JSON.stringify(budgets.months);
           window.dispatchEvent(new Event('budget:updated'));
           storageMessage.textContent = '';
-        } catch {
-          storageMessage.textContent = 'This browser could not save your changes.';
+        } catch (error) {
+          storageMessage.textContent = error.message || 'This browser could not save your changes.';
         }
       }
 
@@ -795,6 +802,10 @@
       function clearForm() {
         editingIndex = null;
         form.reset();
+        expenseDate.min = selectedMonth + '-01';
+        expenseDate.max = BudgetPayCycle.add(BudgetPayCycle.monthEnd(selectedMonth), -1);
+        expenseDate.value = selectedMonth === currentMonth ? BudgetPayCycle.today() : '';
+        expenseDate.setCustomValidity('');
         saveExpense.textContent = 'Add expense';
         cancelEdit.hidden = true;
       }
@@ -832,6 +843,7 @@
           name.textContent = expense.name;
           category.textContent = expense.category;
           details.append(name, category);
+          if (expense.date) { const date = document.createElement('small'); date.textContent = expense.date; details.append(date); }
 
           amount.className = 'expense-amount';
           amount.textContent = money(expense.cents);
@@ -842,6 +854,7 @@
             expenseName.value = expense.name;
             expenseAmount.value = (expense.cents / 100).toFixed(2);
             expenseCategory.value = expense.category;
+            expenseDate.value = expense.date || '';
             saveExpense.textContent = 'Save changes';
             cancelEdit.hidden = false;
             expenseName.focus();
@@ -1015,6 +1028,7 @@
         expenseName.focus();
       });
 
+      expenseDate.addEventListener('input', () => expenseDate.setCustomValidity(''));
       form.addEventListener('submit', function (event) {
         event.preventDefault();
 
@@ -1026,11 +1040,13 @@
           return;
         }
 
+        if (expenseDate.value && (!BudgetPayCycle.dateOk(expenseDate.value) || !expenseDate.value.startsWith(selectedMonth + '-'))) { expenseDate.setCustomValidity('Choose a date in the selected month.'); expenseDate.reportValidity(); return; }
         const expense = {
           name,
           cents: Math.round(expenseAmount.valueAsNumber * 100),
           category: expenseCategory.value
         };
+        if (expenseDate.value) expense.date = expenseDate.value;
 
         const { expenses } = getBudget();
 
@@ -1069,6 +1085,11 @@
         expenseName.focus();
       });
 
+      window.addEventListener('storage', event => {
+        if (event.key === storageKey && event.newValue) {
+          try { const fresh = JSON.parse(event.newValue); if (fresh.months && JSON.stringify(fresh.months) !== lastSavedMonths) { budgets = fresh; lastSavedMonths = JSON.stringify(fresh.months); lastRemovedExpense = null; undoBar.hidden = true; showMonth(); storageMessage.textContent = 'Budget updated from another tab.'; } } catch {}
+        }
+      });
       window.addEventListener('chart-currency:change', updateSummary);
       showMonth();
     </script>

@@ -30,6 +30,7 @@ const categories = ['Food', 'Transport', 'Bills', 'Debt', 'Personal', 'Other'];
 function isValidBudget(data) {
   if (
     (data?.baseCurrency !== undefined && !window.BudgetCurrency.isSupported(data.baseCurrency)) ||
+    (data?.payCycle !== undefined && !window.BudgetPayCycle?.validConfig(data.payCycle)) ||
     typeof data?.selectedMonth !== 'string' ||
     !monthPattern.test(data.selectedMonth) ||
     !data.months ||
@@ -50,7 +51,8 @@ function isValidBudget(data) {
           expense.name.trim() !== '' &&
           Number.isSafeInteger(expense.cents) &&
           expense.cents > 0 &&
-          categories.includes(expense.category);
+          categories.includes(expense.category) &&
+          (expense.date === undefined || (window.BudgetPayCycle?.dateOk(expense.date) && expense.date.slice(0,7) === month));
       });
   });
 }

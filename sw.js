@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const cachePrefix = 'jmd-spending-dashboard:' + scope + ':';
-const cacheName = cachePrefix + 'v12-touch-month-spacing';
+const cacheName = cachePrefix + 'v13-fortnightly-paydays';
 
 const appFiles = [
   './',
@@ -16,6 +16,10 @@ const appFiles = [
   './debts.html',
   './savings.html',
   './settings.html',
+  './paydays.html',
+  './pay-cycle.js',
+  './pay-cycle-settings.js',
+  './paydays.js',
   './goals.css',
   './goals.js',
   './mobile.css',

@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="./mobile.css"><link rel="stylesheet" href="./chart-currency.css">
 <script src="./appearance.js"></script>
 <script src="./currency-settings.js"></script>
+<script src="./pay-cycle.js"></script>
 <script src="./chart-currency.js"></script>
 </head>
 <body class="budget-subpage budget-settings">
@@ -38,6 +39,7 @@
     <h2 id="appearance-title">Appearance</h2><p>Choose how the tracker looks across every tab.</p>
     <label for="theme-toggle">Theme</label><select id="theme-toggle"><option value="system">Follow system</option><option value="light">Light</option><option value="dark">Dark</option></select>
   </section>
+  <section class="panel" aria-labelledby="pay-cycle-settings-title"><h2 id="pay-cycle-settings-title">Budget frequency</h2><p>Choose monthly budgeting, a monthly payday planner, or true 14-day budgets. Your existing expenses are preserved.</p><form id="pay-cycle-settings-form"><label for="pay-mode">Budget frequency</label><select id="pay-mode"><option value="monthly">Monthly (default)</option><option value="payday">Monthly + fortnightly payday planner</option><option value="fortnightly">Fortnightly budget + monthly summary</option></select><label for="pay-anchor">One known payday (cycle start)</label><input id="pay-anchor" type="date" required><label for="pay-amount" data-base-label="Expected pay every 14 days ({currency})">Expected pay every 14 days</label><input id="pay-amount" type="number" min="0" max="999999999999" step="0.01"><p>Paydays repeat every 14 days from this anchor; some months have three. Expected pay is a plan, not recorded income.</p><div class="form-actions"><button type="submit">Save budget frequency</button></div></form><p id="pay-settings-status" role="status"></p><a id="pay-settings-open" href="./paydays.html">Open pay periods</a></section>
   <section class="panel" id="base-currency-settings" aria-label="Main budget currency"></section>
   <section class="panel" aria-labelledby="chart-settings-title">
     <h2 id="chart-settings-title">Chart display currency</h2><p>Compare spending in a different currency without changing the amounts stored in your budget.</p>
@@ -45,5 +47,6 @@
   </section>
 </main>
 <script type="module" src="./budget-backup.js"></script>
+<script src="./pay-cycle-settings.js" defer></script>
 <script src="./navigation.js" defer></script>
 </body></html>

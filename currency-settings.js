@@ -45,6 +45,7 @@
   function sum(values){return cents(values.reduce((a,b)=>a+b,0))}
   function validate(data){
     if(!record(data)||!record(data.months)||!isSupported(base(data)))fail();
+    if(data.payCycle!==undefined && !window.BudgetPayCycle?.validConfig(data.payCycle))fail();
     for(const budget of Object.values(data.months)){
       if(!record(budget)||!list(budget.expenses)||typeof budget.income!=='string')fail();
       if(budget.income!=='')incomeCents(budget.income);
@@ -72,7 +73,7 @@
   function hasAmounts(data){
     validate(data);
     return Object.values(data.months).some(m=>m.income!==''||m.expenses.length||Object.keys(m.limits??{}).length)||
-      ['recurring','bills','debts','savingsGoals'].some(k=>data[k]?.length);
+      ['recurring','bills','debts','savingsGoals'].some(k=>data[k]?.length)||Boolean(data.payCycle?.expectedCents||data.payCycle?.receipts.length);
   }
   function rate(raw){
     if(!/^(?:\d{1,12}(?:\.\d{1,12})?|\.\d{1,12})$/.test(raw))throw Error('Enter a positive decimal rate with up to 12 decimal places.');
@@ -116,6 +117,8 @@
     const totals=[
       ['Recorded income',sum(months.filter(x=>x.income!=='').map(x=>incomeCents(x.income)))],
       ['Logged spending',sum(months.map(x=>sum(x.expenses.map(e=>e.cents))))],
+      ['Expected pay per fortnight',data.payCycle?.expectedCents??0],
+      ['Pay receipts (separate from monthly income)',sum((data.payCycle?.receipts??[]).map(x=>x.cents))],
       ['Upcoming unpaid bills',sum((data.bills??[]).filter(x=>!x.paid).map(x=>x.cents))],
       ['Outstanding debt',sum((data.debts??[]).map(g=>g.targetCents-g.initialProgressCents-sum(g.transactions.map(x=>x.cents))))],
       ['Savings tracked',sum((data.savingsGoals??[]).map(g=>g.initialProgressCents+sum(g.transactions.map(x=>x.cents))))]
@@ -129,7 +132,7 @@
     if(hasAmounts(data)){
       if(!r)throw Error('Enter the conversion rate first.');
       // Block unknown top-level schema rather than accidentally relabel unknown money.
-      if(Object.keys(result).some(k=>!['selectedMonth','months','recurring','bills','debts','savingsGoals','baseCurrency'].includes(k)))fail();
+      if(Object.keys(result).some(k=>!['selectedMonth','months','recurring','bills','debts','savingsGoals','baseCurrency','payCycle'].includes(k)))fail();
       for(const budget of Object.values(result.months)){
         if(budget.income!=='')budget.income=(convertOne(incomeCents(budget.income),r)/100).toFixed(2);
         const expenses=allocate(budget.expenses.map(x=>x.cents),r);
@@ -139,6 +142,7 @@
           keys.forEach((k,i)=>budget.limits[k]=values[i]);
         }
       }
+      if(result.payCycle){result.payCycle.expectedCents=convertOne(result.payCycle.expectedCents,r);const converted=allocate(result.payCycle.receipts.map(x=>x.cents),r);result.payCycle.receipts.forEach((x,i)=>x.cents=converted[i]);}
       if(result.recurring!==undefined)result.recurring.forEach(x=>x.cents=convertOne(x.cents,r));
       if(result.bills!==undefined){
         for(const paid of [false,true]){

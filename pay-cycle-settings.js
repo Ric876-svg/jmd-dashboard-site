@@ -1,0 +1,7 @@
+(function(){
+ const P=window.BudgetPayCycle, form=document.querySelector('#pay-cycle-settings-form');if(!form)return;
+ const mode=form.querySelector('#pay-mode'), anchor=form.querySelector('#pay-anchor'), amount=form.querySelector('#pay-amount'), state=document.querySelector('#pay-settings-status'), go=document.querySelector('#pay-settings-open');
+ function show(){try{const c=P.config(P.read());mode.value=c.mode;anchor.value=c.anchor;amount.value=c.expectedCents?(c.expectedCents/100).toFixed(2):'';go.href=c.mode==='payday'?'./paydays.html?view=planner':c.mode==='fortnightly'?'./paydays.html':'./index.html?view=monthly';go.textContent=c.mode==='monthly'?'Open monthly dashboard':c.mode==='payday'?'Open payday planner':'Open fortnightly budget';}catch(e){state.textContent=e.message;form.querySelector('button').disabled=true}}
+ form.addEventListener('submit',event=>{event.preventDefault();try{const expected=amount.value===''?0:Math.round(amount.valueAsNumber*100);P.modify((d,c)=>{if(c.receipts.length&&P.days(c.anchor)%14!==P.days(anchor.value)%14&&!confirm('Changing the payday schedule changes the 14-day boundaries. Recorded pay and expense dates will remain unchanged. Continue?'))throw Error('Schedule unchanged.');c.mode=mode.value;c.anchor=anchor.value;c.expectedCents=expected});state.textContent='Budget frequency saved.';show()}catch(e){state.textContent=e.message}});
+ show();
+})();

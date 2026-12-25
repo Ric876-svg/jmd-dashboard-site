@@ -15,6 +15,10 @@
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('class','tab-icon');svg.setAttribute('aria-hidden','true');svg.innerHTML=iconPaths[name]||iconPaths.more;return svg;
   }
   const currentPage=window.location.pathname.split('/').pop()||'index.html';
+  let payMode='monthly';try{payMode=JSON.parse(localStorage.getItem('jmd-spending-dashboard:v2'))?.payCycle?.mode||'monthly'}catch{}
+  const monthlyPage=pages[0];const fortnightly=payMode==='fortnightly';
+  if(fortnightly){pages[0]={file:'paydays.html',label:'Fortnightly budget',short:'Budget',primary:true};pages.splice(4,0,{...monthlyPage,label:'Monthly dashboard',short:'Monthly',primary:false,href:'./index.html?view=monthly'});}else{pages.splice(4,0,{file:'paydays.html',label:payMode==='payday'?'Payday planner':'Pay periods',short:'Paydays',href:payMode==='payday'?'./paydays.html?view=planner':'./paydays.html'});}
+  iconPaths['paydays.html']=iconPaths['bills.html'];
   const navigationUrl=document.currentScript.src;
   const style=document.createElement('style');
   style.textContent=`
@@ -53,7 +57,7 @@
   const secondary=document.createElement('div');secondary.className='nav-secondary';secondary.id='more-navigation';
   const more=document.createElement('button');more.type='button';more.className='nav-more';more.append(icon('more'),document.createTextNode('More'));more.setAttribute('aria-controls',secondary.id);more.setAttribute('aria-expanded','false');
   for(const page of pages){
-    const link=document.createElement('a');link.href='./'+page.file;link.setAttribute('aria-label',page.accessible||page.label);
+    const link=document.createElement('a');link.href=page.href||('./'+page.file);link.setAttribute('aria-label',page.accessible||page.label);
     const desktopLabel=document.createElement('span');desktopLabel.className='desktop-label';desktopLabel.textContent=page.label;
     const tabLabel=document.createElement('span');tabLabel.className='tab-label';tabLabel.textContent=page.short;
     link.append(icon(page.file),desktopLabel,tabLabel);
