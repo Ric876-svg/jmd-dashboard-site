@@ -265,6 +265,7 @@
         figure.hidden = false;
 
         try {
+          window.Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
           const chart = new window.Chart(figure.querySelector('canvas'), {
             type: 'line',
             data: {

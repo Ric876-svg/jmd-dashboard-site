@@ -463,3 +463,96 @@
     max-width:100%;
   }
 }
+
+
+/* Premium type system: native, offline-ready fonts and stable financial numerals.
+   Colors, spacing, card geometry and interactions remain unchanged. */
+@media screen {
+  :root {
+    --budget-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", sans-serif;
+    --type-page-title: clamp(1.6rem, 3vw, 2.35rem);
+    --type-section-title: clamp(1.06rem, 1.35vw, 1.18rem);
+    --type-label: .86rem;
+  }
+  body:is(.budget-home,.budget-subpage) {
+    font-family:var(--budget-font);
+    font-weight:400;
+    line-height:1.5;
+    font-kerning:normal;
+    font-optical-sizing:auto;
+  }
+  body:is(.budget-home,.budget-subpage) :is(input,select,button) {
+    font-family:var(--budget-font);
+  }
+  body:is(.budget-home,.budget-subpage) header h1 {
+    font-size:var(--type-page-title);
+    font-weight:720;
+    line-height:1.13;
+    letter-spacing:-.038em;
+  }
+  body:is(.budget-home,.budget-subpage) header .eyebrow {
+    font-size:.7rem;
+    font-weight:700;
+    letter-spacing:.105em;
+    line-height:1.35;
+  }
+  body:is(.budget-home,.budget-subpage) header p:not(.eyebrow) {
+    font-size:.92rem;
+    line-height:1.55;
+    letter-spacing:.001em;
+  }
+  body:is(.budget-home,.budget-subpage) main h2 {
+    font-size:var(--type-section-title);
+    font-weight:680;
+    letter-spacing:-.022em;
+    line-height:1.25;
+  }
+  body:is(.budget-home,.budget-subpage) main h3 {
+    font-size:1rem;
+    font-weight:650;
+    line-height:1.3;
+    letter-spacing:-.014em;
+  }
+  body:is(.budget-home,.budget-subpage) main label {
+    font-size:var(--type-label);
+    font-weight:600;
+    line-height:1.35;
+  }
+  body:is(.budget-home,.budget-subpage) main button {font-weight:650;letter-spacing:-.008em}
+  body:is(.budget-home,.budget-subpage) :is(.muted,.chart-sub,.goal-help,.goal-muted,.bill-note,.insight-note) {
+    font-weight:400;
+    line-height:1.52;
+  }
+  .budget-home .summary dt, .budget-goals .goal-summary dt, .budget-bills .bill-stat span,
+  .budget-paydays .pay-stat small, .budget-report #report dl dt {
+    font-size:.82rem;
+    font-weight:600;
+    line-height:1.35;
+  }
+  body:is(.budget-home,.budget-subpage) :is(#summary-income,#summary-spending,#summary-remaining,.expense-amount,.bar-value,.donut-total,.donut-category strong,.limit-row dd,.goal-summary dd,.goal-amounts dd,.bill-stat strong,.pay-stat strong,.pay-row-amount,.insight-value,#report dl dd,input[type=number],input[type=date],input[type=month]) {
+    font-variant-numeric:tabular-nums lining-nums;
+    letter-spacing:-.018em;
+  }
+  .budget-home :is(#summary-income,#summary-spending), .budget-goals .goal-summary dd,
+  .budget-bills .bill-stat strong, .budget-paydays .pay-stat strong, .budget-report #report dl dd,
+  .budget-trends .insight-value {
+    font-weight:700;
+    line-height:1.22;
+    overflow-wrap:anywhere;
+  }
+  .budget-home #summary-remaining {
+    font-size:clamp(1.55rem, 3vw, 2.72rem);
+    font-weight:740;
+    line-height:1.12;
+    letter-spacing:-.033em;
+    overflow-wrap:anywhere;
+  }
+  .budget-home .summary .card-note {font-size:.76rem;font-weight:400;line-height:1.45}
+  .budget-home .expense-details strong, .budget-paydays .pay-list li > div:first-child > strong {font-weight:620;letter-spacing:-.01em}
+  .budget-home .expense-details small, .budget-paydays .pay-list small {font-size:.8rem;line-height:1.4}
+}
+@media screen and (max-width:600px) {
+  :root {--type-page-title:clamp(1.5rem,6vw,1.88rem);--type-section-title:1.09rem;}
+  .budget-home #summary-remaining {font-size:clamp(1.8rem,6.7vw,2.35rem);}
+  body:is(.budget-home,.budget-subpage) :is(input,select) {font-size:1rem;}
+}
