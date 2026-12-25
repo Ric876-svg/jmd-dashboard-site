@@ -558,7 +558,7 @@
           </div>
 
 
-          <a class="jump-add" href="#expenses-title">+ Add expense</a>
+          <a class="jump-add" href="#expense-form">+ Add expense</a>
         </div>
       </div>
     </header>
@@ -650,7 +650,7 @@
         <section class="panel" aria-labelledby="expenses-title">
           <h2 id="expenses-title">Expenses</h2>
 
-          <form id="expense-form">
+          <form id="expense-form" hidden>
             <div class="full-width">
               <label for="expense-name">Expense name</label>
               <input id="expense-name" type="text" maxlength="80" required>
@@ -801,9 +801,22 @@
         return window.BudgetCurrency.format(cents);
       }
 
+      function focusExpenseControl() {
+        if (!form.hidden) expenseName.focus();
+        else document.querySelector('.nav-quick-add')?.focus({preventScroll:true});
+      }
+
+      // Only the explicit compatibility fallback exposes the old Add form.
+      window.addEventListener('hashchange', function () {
+        if (location.hash === '#expense-form') {
+          form.hidden = false;
+          focusExpenseControl();
+        } else if (editingIndex === null) form.hidden = true;
+      });
       function clearForm() {
         editingIndex = null;
         form.reset();
+        form.hidden = location.hash !== "#expense-form";
         expenseDate.min = selectedMonth + '-01';
         expenseDate.max = BudgetPayCycle.add(BudgetPayCycle.monthEnd(selectedMonth), -1);
         expenseDate.value = selectedMonth === currentMonth ? BudgetPayCycle.today() : '';
@@ -853,13 +866,14 @@
 
           const edit = makeButton('Edit', `Edit ${expense.name}`, function () {
             editingIndex = index;
+            form.hidden = false;
             expenseName.value = expense.name;
             expenseAmount.value = (expense.cents / 100).toFixed(2);
             expenseCategory.value = expense.category;
             expenseDate.value = expense.date || '';
             saveExpense.textContent = 'Save changes';
             cancelEdit.hidden = false;
-            expenseName.focus();
+            focusExpenseControl();
           });
 
           const remove = makeButton('Remove', `Remove ${expense.name}`, function () {
@@ -869,7 +883,7 @@
             renderExpenses();
             updateSummary();
             saveBudgets();
-            expenseName.focus();
+            focusExpenseControl();
           });
 
           remove.className = 'remove-button';
@@ -1027,7 +1041,7 @@
 
       cancelEdit.addEventListener('click', function () {
         clearForm();
-        expenseName.focus();
+        focusExpenseControl();
       });
 
       expenseDate.addEventListener('input', () => expenseDate.setCustomValidity(''));
@@ -1063,7 +1077,7 @@
         renderExpenses();
         updateSummary();
         saveBudgets();
-        expenseName.focus();
+        focusExpenseControl();
       });
 
       undoButton.addEventListener('click', function () {
@@ -1084,13 +1098,24 @@
 
         saveBudgets();
         undoBar.hidden = true;
-        expenseName.focus();
+        focusExpenseControl();
       });
 
       window.addEventListener('storage', event => {
         if (event.key === storageKey && event.newValue) {
           try { const fresh = JSON.parse(event.newValue); if (fresh.months && JSON.stringify(fresh.months) !== lastSavedMonths) { budgets = fresh; lastSavedMonths = JSON.stringify(fresh.months); lastRemovedExpense = null; undoBar.hidden = true; showMonth(); storageMessage.textContent = 'Budget updated from another tab.'; } } catch {}
         }
+      });
+      window.addEventListener('budget:quick-added', function () {
+        // Quick entry appends only; keep the current month, any draft edit and undo.
+        try {
+          const fresh = JSON.parse(localStorage.getItem(storageKey));
+          if (!fresh?.months) return;
+          budgets = fresh;
+          lastSavedMonths = JSON.stringify(fresh.months);
+          renderExpenses();
+          updateSummary();
+        } catch { storageMessage.textContent = 'Expense saved. Refresh to update your budget.'; }
       });
       window.addEventListener('chart-currency:change', updateSummary);
       showMonth();

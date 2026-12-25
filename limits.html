@@ -205,6 +205,22 @@
         }
       }
 
+      window.addEventListener('budget:quick-added', function () {
+        // Refresh only the comparisons so an unsaved target input is not lost.
+        try {
+          const budget=readBudgets().months[monthInput.value];
+          for(const card of cards.children){
+            const input=card.querySelector('input'), comparison=card.querySelector('p');
+            if(!input||!comparison)continue;
+            const category=input.name, limit=budget?.limits?.[category];
+            const spent=(budget?.expenses??[]).filter(e=>e.category===category).reduce((sum,e)=>sum+e.cents,0);
+            comparison.textContent=money(spent)+' spent';
+            comparison.classList.remove('over-limit');
+            if(limit!==undefined){const left=limit-spent;comparison.textContent+=left<0?' · '+money(-left)+' over':' · '+money(left)+' left';comparison.classList.toggle('over-limit',left<0);}
+          }
+        } catch {message.textContent='Expense saved. Refresh to update target comparisons.';}
+      });
+
       monthInput.addEventListener('change', function () {
         if (!monthInput.value) {
           monthInput.value = currentMonth;

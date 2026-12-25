@@ -241,6 +241,7 @@
         message.hidden = false;
       }
 
+      let disposeSpendingChart=()=>{};
       function showSpendingChart(months) {
         if (typeof window.Chart !== 'function') {
           return;
@@ -329,17 +330,17 @@
           }
 
           applyChartTheme();
-          window.addEventListener('chart-currency:change', function () {
+          function refreshChartCurrency() {
             updateChartCaption();
             chart.data.datasets[0].label = 'Spending (' + fx.code + ')';
             chart.data.datasets[0].data = convertedValues();
             chart.options.scales.y.suggestedMax = Math.max(...convertedValues()) || 1;
             chart.update('none');
-          });
-          new MutationObserver(applyChartTheme).observe(document.documentElement, {
-            attributes: true,
-            attributeFilter: ['data-theme']
-          });
+          }
+          window.addEventListener('chart-currency:change',refreshChartCurrency);
+          const themeObserver=new MutationObserver(applyChartTheme);
+          themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+          disposeSpendingChart=()=>{themeObserver.disconnect();window.removeEventListener('chart-currency:change',refreshChartCurrency);chart.destroy();};
         } catch (error) {
           figure.hidden = true;
           console.warn('Could not draw the spending chart:', error);
@@ -478,6 +479,9 @@
       });
 
       function showTrends() {
+        disposeSpendingChart(); disposeSpendingChart=()=>{};
+        rows.replaceChildren(); table.hidden=true; message.hidden=true;
+        document.querySelector('#spending-chart').hidden=true;
         const saved = readSaved();
 
         const months = Object.entries(saved.months ?? {})
@@ -530,6 +534,9 @@
         showSpendingChart(months);
       }
 
+      window.addEventListener('budget:quick-added',()=>{
+        try{showInsights();showTrends()}catch{showMessage('Expense saved. Refresh to update trends.');}
+      });
       document.addEventListener('DOMContentLoaded', function () {
         try { showInsights(); }
         catch { alertSummary.textContent = 'Could not load budget insights.'; }

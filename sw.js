@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const cachePrefix = 'jmd-spending-dashboard:' + scope + ':';
-const cacheName = cachePrefix + 'v18-spending-trend-position';
+const cacheName = cachePrefix + 'v21-grouped-tools';
 
 const appFiles = [
   './',
@@ -16,6 +16,7 @@ const appFiles = [
   './debts.html',
   './savings.html',
   './settings.html',
+  './more.html',
   './paydays.html',
   './pay-cycle.js',
   './pay-cycle-settings.js',
@@ -24,6 +25,7 @@ const appFiles = [
   './goals.js',
   './mobile.css',
   './navigation.js',
+  './quick-expense.js',
   './appearance.js',
   './currency-settings.js',
   './budget-backup.js',

@@ -242,43 +242,34 @@
         }
       }
 
-      try {
-        const saved = JSON.parse(
-          localStorage.getItem('jmd-spending-dashboard:v2') ?? '{}'
-        );
-        const months = saved.months ?? {};
-        const available = Object.keys(months).filter(function (key) {
-          return months[key].income !== '' || months[key].expenses.length > 0;
-        }).sort().reverse();
-
-        if (available.length === 0) {
-          message.textContent = 'Add income or an expense on the dashboard first.';
-          message.hidden = false;
-        } else {
-          for (const key of available) {
-            monthInput.add(new Option(monthName(key), key));
+      let reportMonths={};
+      function refreshReport() {
+        try {
+          const preferred=monthInput.value;
+          const saved=JSON.parse(localStorage.getItem('jmd-spending-dashboard:v2')??'{}');
+          reportMonths=saved.months??{};
+          const available=Object.keys(reportMonths).filter(key=>reportMonths[key].income!==''||reportMonths[key].expenses.length>0).sort().reverse();
+          monthInput.replaceChildren();
+          if(!available.length){
+            message.textContent='Add income or an expense on the dashboard first.';
+            message.hidden=false;
+            document.querySelector('#report-tools').hidden=true;
+            document.querySelector('#report').hidden=true;
+            return;
           }
-
-          if (available.includes(saved.selectedMonth)) {
-            monthInput.value = saved.selectedMonth;
-          }
-
-          monthInput.addEventListener('change', function () {
-            renderMonth(months[monthInput.value]);
-          });
-
-          document.querySelector('#print-report').addEventListener('click', function () {
-            window.print();
-          });
-
-          renderMonth(months[monthInput.value]);
-          document.querySelector('#report-tools').hidden = false;
-          document.querySelector('#report').hidden = false;
-        }
-      } catch {
-        message.textContent = 'Could not load the saved budgets.';
-        message.hidden = false;
+          for(const key of available)monthInput.add(new Option(monthName(key),key));
+          if(available.includes(preferred))monthInput.value=preferred;
+          else if(available.includes(saved.selectedMonth))monthInput.value=saved.selectedMonth;
+          message.hidden=true;
+          renderMonth(reportMonths[monthInput.value]);
+          document.querySelector('#report-tools').hidden=false;
+          document.querySelector('#report').hidden=false;
+        }catch{message.textContent='Could not load the saved budgets.';message.hidden=false;}
       }
+      monthInput.addEventListener('change',()=>{if(reportMonths[monthInput.value])renderMonth(reportMonths[monthInput.value])});
+      document.querySelector('#print-report').addEventListener('click',()=>window.print());
+      window.addEventListener('budget:quick-added',refreshReport);
+      refreshReport();
     </script>
     <script src="./navigation.js" defer></script>
     <script type="module" src="./report-export.js"></script>
