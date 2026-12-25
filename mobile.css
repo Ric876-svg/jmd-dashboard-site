@@ -643,40 +643,12 @@
   .budget-settings #copy-budget-target-month::-webkit-date-and-time-value {min-width:0;max-width:100%;margin:0;text-align:left;}
 }
 
-
-/* Six-month target comparison: directly below category spending on phones,
-   full-width below the top dashboard row on larger displays. */
+/* Put the original spending trend just below the category breakdown. */
 @media screen {
-  .budget-home .target-trend-panel {grid-column:1/-1;min-width:0;}
-  .budget-home .target-trend-heading {display:flex;align-items:flex-start;justify-content:space-between;gap:12px 18px;flex-wrap:wrap}
-  .budget-home .target-trend-heading h2 {margin:0 0 6px}
-  .budget-home .target-trend-heading .chart-sub {margin:0}
-  .budget-home .target-trend-filter {flex:0 1 225px;min-width:0;max-width:100%}
-  .budget-home .target-trend-filter select {width:100%;min-width:0;max-width:100%}
-  .budget-home .target-trend-note,.budget-home .target-trend-status {font-size:.82rem;margin:9px 0}
-  .budget-home .target-trend-legend {display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:.8rem;color:var(--muted);margin:12px 0 4px}
-  .budget-home .target-trend-legend[hidden] {display:none}
-  .budget-home .target-trend-legend span {display:inline-flex;align-items:center;gap:7px}
-  .budget-home .target-line {display:block;width:24px;height:0;border-top:3px solid #7446c2;border-radius:3px;flex:0 0 auto}
-  .budget-home .target-line.planned {border-top:2px dashed #3969a7}
-  :root[data-theme="dark"] .budget-home .target-line.actual {border-color:#c5a5ff}
-  :root[data-theme="dark"] .budget-home .target-line.planned {border-color:#8facf0}
-  .budget-home .target-trend-canvas {position:relative;width:100%;min-width:0;height:clamp(190px,28vw,280px);margin:8px 0}
-  .budget-home .target-trend-canvas[hidden] {display:none}
-  .budget-home .target-trend-panel details {margin-top:12px}
-  .budget-home .target-trend-panel summary {cursor:pointer;font-weight:600;font-size:.86rem}
-  .budget-home .target-trend-table {overflow-x:auto;max-width:100%}
-  .budget-home .target-trend-table table {width:100%;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums}
-  .budget-home .target-trend-table :is(td,th) {padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;overflow-wrap:anywhere}
-  .budget-home .target-trend-table :is(td,th):first-child {text-align:left}
-  .budget-home .target-trend-table caption {text-align:left;color:var(--muted);font-size:.8rem;padding:8px 0}
+  .budget-home .insights .dashboard-history {grid-column:1/-1;margin-top:0;min-width:0}
 }
 @media screen and (min-width:861px) {
   .budget-home .insights .donut-panel {grid-column:1;grid-row:1}
   .budget-home .insights .planning-overview {grid-column:2;grid-row:1}
-  .budget-home .insights .target-trend-panel {grid-row:2}
-}
-@media screen and (max-width:600px) {
-  .budget-home .target-trend-filter {flex:1 1 100%}
-  .budget-home .target-trend-canvas {height:205px}
+  .budget-home .insights .dashboard-history {grid-row:2}
 }
