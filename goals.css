@@ -55,3 +55,52 @@
  .budget-goals .goal-form input[type="date"] {display:block;min-inline-size:0;max-inline-size:100%;font-size:1rem;}
  .budget-goals .goal-form input[type="date"]::-webkit-date-and-time-value {min-width:0;margin:0;text-align:left;}
 }
+
+
+/* Savings overview and expandable buckets. Debt page stays unchanged. */
+@media screen {
+  .budget-savings .savings-overview {display:grid;gap:12px;border-radius:18px}
+  .budget-savings .savings-overview h2 {margin:0;color:var(--green)}
+  .budget-savings .savings-summary {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+  .budget-savings .savings-summary>div {min-width:0;padding:12px;border:1px solid var(--premium-sub-edge,var(--edge));border-radius:12px;background:var(--premium-inset,var(--soft))}
+  .budget-savings .savings-summary .savings-total {grid-column:1/-1;padding:16px;background:linear-gradient(120deg,#6641a6,#302343);color:#fff;border-color:#805ba6}
+  .budget-savings .savings-summary dt {font-size:.83rem;font-weight:600;color:var(--muted)}
+  .budget-savings .savings-total dt {color:#eee3ff}
+  .budget-savings .savings-summary dd {margin:4px 0 0;font-size:clamp(1rem,2vw,1.44rem);font-weight:730;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .budget-savings .savings-total dd {font-size:clamp(1.7rem,4vw,2.65rem);letter-spacing:-.035em}
+  .budget-savings :is(.savings-progress-heading,.savings-month) {display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 12px;font-size:.88rem;color:var(--muted)}
+  .budget-savings :is(.savings-progress-heading,.savings-month) strong {color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .budget-savings .savings-month {padding-top:11px;border-top:1px solid var(--premium-sub-edge,var(--edge))}
+  .budget-savings .savings-month strong {color:var(--green)}
+  .budget-savings .savings-add {width:100%;min-height:46px;border-radius:12px}
+  .budget-savings #savings-contribution-panel {border-radius:12px;background:var(--premium-inset,var(--soft));padding:12px}
+  .budget-savings #savings-contribution-panel label {display:block;font-size:.85rem;font-weight:650;margin-bottom:4px}
+  .budget-savings #savings-contribution-panel :is(input,select){width:100%;min-width:0}
+  .budget-savings .savings-create summary {cursor:pointer;font-weight:700;color:var(--green);padding:5px 0;overflow-wrap:anywhere}
+  .budget-savings .savings-create details[open] summary {margin-bottom:14px}
+  .budget-savings .savings-feedback {margin:0;min-height:0;overflow-wrap:anywhere}
+  .budget-savings .savings-feedback:empty {display:none}
+  .budget-savings .goal-list {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
+  .budget-savings .goal-card.savings-bucket {display:block;padding:0;border-radius:14px;min-width:0}
+  .budget-savings .savings-bucket-summary {cursor:pointer;display:grid;grid-template-columns:60px minmax(0,1fr) 13px;align-items:center;gap:12px;padding:14px;min-height:91px;list-style:none}
+  .budget-savings .savings-bucket-summary::-webkit-details-marker {display:none}
+  .budget-savings .savings-bucket-summary:focus-visible {outline-offset:-4px}
+  .budget-savings .savings-bucket-ring {display:grid;place-items:center;width:60px;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--green) var(--bucket-progress),var(--progress-track) 0)}
+  .budget-savings .savings-ring-center {display:grid;place-items:center;width:76%;aspect-ratio:1;border-radius:50%;background:var(--surface);color:var(--ink);font-size:.78rem;font-variant-numeric:tabular-nums;font-weight:750}
+  .budget-savings .savings-bucket-copy {display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+  .budget-savings .savings-bucket-copy strong {font-size:1rem;line-height:1.25}
+  .budget-savings .savings-bucket-amount {color:var(--muted);font-size:.78rem;font-variant-numeric:tabular-nums;line-height:1.4}
+  .budget-savings .savings-bucket-copy .goal-tag {width:fit-content;font-size:.72rem}
+  .budget-savings .savings-chevron {color:var(--muted);font-size:1.5rem;line-height:1;text-align:center;transition:transform .2s}
+  .budget-savings .savings-bucket-details[open] .savings-chevron {transform:rotate(90deg)}
+  .budget-savings .savings-bucket-body {display:grid;gap:12px;padding:14px;border-top:1px solid var(--premium-sub-edge,var(--edge));min-width:0}
+  .budget-savings .savings-bucket-body .goal-record {grid-template-columns:minmax(0,1fr)}
+}
+@media screen and (max-width:900px) {
+  .budget-savings .goal-list {grid-template-columns:minmax(0,1fr)}
+}
+@media screen and (max-width:350px) {
+  .budget-savings .savings-bucket-summary {grid-template-columns:52px minmax(0,1fr) 12px;padding:10px;gap:9px}
+  .budget-savings .savings-bucket-ring {width:52px}
+}
+@media (prefers-reduced-motion:reduce) {.budget-savings .savings-chevron {transition:none}}

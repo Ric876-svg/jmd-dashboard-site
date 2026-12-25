@@ -13,6 +13,13 @@
   const save = get('goal-save'), cancel = get('goal-cancel'), title = get('goal-form-title');
   const list = get('goal-list'), message = get('goal-message');
   let editing = null;
+  const createDetails = debt ? null : get('savings-create-details');
+  const addPanel = debt ? null : get('savings-contribution-panel');
+  const addButton = debt ? null : get('savings-add');
+  const addForm = debt ? null : get('savings-contribution-form');
+  const goalSelect = debt ? null : get('savings-goal-select');
+  const addAmount = debt ? null : get('savings-add-amount');
+  const expandedGoals = new Set();
 
   function today() {
     const d = new Date();
@@ -113,6 +120,7 @@
     cancel.hidden=true;
     title.textContent=debt?'Add a debt':'Create a saving goal';
     save.textContent=debt?'Add debt':'Add goal';
+    if(createDetails)createDetails.open=false;
   }
   function edit(goal) {
     // Read fresh record rather than trust the displayed card.
@@ -122,6 +130,7 @@
     start.value=item.initialProgressCents ? (item.initialProgressCents/100).toFixed(2) : '';
     due.value=item.deadline;
     title.textContent=debt?'Edit debt':'Edit saving goal'; save.textContent='Save changes'; cancel.hidden=false;
+    if(createDetails)createDetails.open=true;
     name.focus(); form.scrollIntoView({block:'nearest',behavior:'smooth'});
   }
   function remove(goal) {
@@ -134,6 +143,55 @@
     return new Intl.DateTimeFormat('en-JM',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'})
       .format(new Date(date+'T00:00:00Z'));
   }
+  function recordProgress(goalId, raw) {
+    const cents=amount(raw);
+    mutate(goals=>{
+      const item=goals[find(goals,goalId)];
+      if(cents>item.targetCents-progress(item))throw Error('This amount exceeds the remaining '+(debt?'balance.':'target.')+' Edit the '+term+' to adjust its amount.');
+      item.transactions.push({id:id(),cents,date:today()});
+    });
+  }
+  function closeContribution(focus=false) {
+    if(!addPanel)return;
+    addPanel.hidden=true;addButton.setAttribute('aria-expanded','false');addForm.reset();
+    if(focus)addButton.focus();
+  }
+  function refreshContributionLimit() {
+    if(!goalSelect||!goalSelect.value)return;
+    const item=read()[field].find(g=>g.id===goalSelect.value);
+    if(item)addAmount.max=((item.targetCents-progress(item))/100).toFixed(2);
+  }
+  function renderSavings(goals,total,done) {
+    if(!addButton)return;
+    const percent=total?Math.round(done/total*100):0;
+    get('savings-percent').textContent=total?percent+'%':'No target yet';
+    get('savings-meter').value=percent;
+    get('savings-meter').setAttribute('aria-valuetext',total?percent+' percent':'No savings target set');
+    const month=today().slice(0,7);
+    get('savings-month-total').textContent=fmt(sum(goals.flatMap(g=>g.transactions.filter(t=>t.date.slice(0,7)===month).map(t=>t.cents))));
+    const available=goals.filter(g=>progress(g)<g.targetCents),previous=goalSelect.value;
+    goalSelect.replaceChildren(...available.map(g=>{const opt=element('option','',g.name);opt.value=g.id;return opt}));
+    if(available.some(g=>g.id===previous))goalSelect.value=previous;
+    addButton.textContent=available.length?'+ Add savings':'+ Create savings goal';
+    if(!available.length)closeContribution();
+    refreshContributionLimit();
+  }
+  if(addButton) {
+    addButton.addEventListener('click',()=>safe(()=>{
+      if(!goalSelect.options.length){createDetails.open=true;name.focus();return}
+      if(!addPanel.hidden){closeContribution(true);return}
+      addPanel.hidden=false;addButton.setAttribute('aria-expanded','true');refreshContributionLimit();goalSelect.focus();
+    }));
+    get('savings-close').addEventListener('click',()=>closeContribution(true));
+    goalSelect.addEventListener('change',()=>safe(refreshContributionLimit));
+    addForm.addEventListener('submit',event=>{
+      event.preventDefault();
+      safe(()=>{
+        if(!goalSelect.value)throw Error('Choose a savings goal.');
+        recordProgress(goalSelect.value,addAmount.value);closeContribution();render();notify('Contribution recorded. Monthly spending is unchanged.');addButton.focus();
+      });
+    });
+  }
   function makeCard(goal) {
     const done=progress(goal), left=goal.targetCents-done, percentage=Math.round(done/goal.targetCents*100);
     const card=element('article','goal-card');
@@ -141,7 +199,7 @@
     heading.append(element('h3','',goal.name));
     if(left===0) heading.append(element('span','goal-tag',debt?'Paid off':'Goal reached'));
     else if(goal.deadline && goal.deadline<today()) heading.append(element('span','goal-tag overdue','Past deadline'));
-    card.append(heading);
+    if(debt)card.append(heading);
     if(goal.deadline) card.append(element('div','goal-muted',(debt?'Payoff deadline: ':'Target date: ')+dateLabel(goal.deadline)));
     const amounts=element('dl','goal-amounts');
     dlPair(amounts,debt?'Outstanding':'Saved',fmt(debt?left:done));
@@ -153,7 +211,7 @@
     meter.textContent=percentage+'%';
     meter.setAttribute('aria-label',goal.name+' progress: '+percentage+' percent');
     bar.append(meter,element('div','goal-muted',percentage+'% '+(debt?'repaid':'saved')));
-    card.append(bar);
+    if(debt)card.append(bar);
     if(left>0) {
       const record=element('form','goal-record'), group=element('div');
       const input=element('input'); input.type='number'; input.inputMode='decimal'; input.required=true;
@@ -165,12 +223,7 @@
       record.addEventListener('submit',event=>{
         event.preventDefault();
         safe(()=>{
-          const cents=amount(input.value);
-          mutate(goals=>{
-            const item=goals[find(goals,goal.id)];
-            if(cents>item.targetCents-progress(item)) throw Error('This amount exceeds the remaining '+(debt?'balance.':'target.')+' Edit the '+term+' to adjust its amount.');
-            item.transactions.push({id:id(),cents,date:today()});
-          });
+          recordProgress(goal.id,input.value);
           render(); notify((debt?'Repayment':'Contribution')+' recorded. Monthly spending is unchanged.');
         });
       });
@@ -201,6 +254,27 @@
     const actions=element('div','goal-actions');
     actions.append(button('Edit',()=>edit(goal)),button('Remove',()=>remove(goal)));
     card.append(actions);
+    if(!debt) {
+      card.classList.add('savings-bucket');
+      const disclosure=element('details','savings-bucket-details');
+      disclosure.open=expandedGoals.has(goal.id);
+      const summary=element('summary','savings-bucket-summary');
+      const ring=element('span','savings-bucket-ring');
+      ring.style.setProperty('--bucket-progress',percentage+'%');
+      ring.setAttribute('aria-label',percentage+' percent saved');
+      ring.append(element('span','savings-ring-center',percentage+'%'));
+      const copy=element('span','savings-bucket-copy');
+      copy.append(element('strong','',goal.name),element('span','savings-bucket-amount',fmt(done)+' / '+fmt(goal.targetCents)));
+      if(left===0)copy.append(element('span','goal-tag','Goal reached'));
+      else if(goal.deadline&&goal.deadline<today())copy.append(element('span','goal-tag overdue','Past deadline'));
+      const chevron=element('span','savings-chevron','›');chevron.setAttribute('aria-hidden','true');
+      summary.append(ring,copy,chevron);
+      const body=element('div','savings-bucket-body');
+      while(card.firstChild)body.append(card.firstChild);
+      disclosure.append(summary,body);
+      disclosure.addEventListener('toggle',()=>{if(disclosure.open)expandedGoals.add(goal.id);else expandedGoals.delete(goal.id)});
+      card.append(disclosure);
+    }
     return card;
   }
   function render() {
@@ -209,6 +283,7 @@
     get('goal-primary-total').textContent=fmt(debt?total-done:done);
     get('goal-secondary-total').textContent=fmt(debt?done:total);
     get('goal-tertiary-total').textContent=fmt(debt?total:total-done);
+    renderSavings(goals,total,done);
     const cards=goals.map(makeCard);
     list.replaceChildren(...cards);
     get('goal-empty').hidden=cards.length>0;

@@ -19,7 +19,7 @@ button{cursor:pointer;font-weight:650}
 <script src="./appearance.js"></script>
     <script src="./currency-settings.js"></script>
 </head>
-<body class="budget-subpage budget-goals" data-goal-kind="saving">
+<body class="budget-subpage budget-goals budget-savings" data-goal-kind="saving">
 <header>
 <div class="wrap header-content">
 <div><p class="eyebrow" data-base-label="Personal finance / {currency}">Personal finance / JMD</p><h1>Savings goals</h1><p>Build a plan for your savings and see your progress towards each target.</p></div>
@@ -27,12 +27,27 @@ button{cursor:pointer;font-weight:650}
 </div>
 </header>
 <main class="wrap">
-<dl class="goal-summary" aria-label="Savings goals totals">
-<div><dt>Total saved</dt><dd id="goal-primary-total">—</dd></div>
-<div><dt>Combined target</dt><dd id="goal-secondary-total">—</dd></div>
-<div><dt>Still to save</dt><dd id="goal-tertiary-total">—</dd></div>
-</dl>
-<section class="panel" aria-labelledby="goal-form-title">
+<section class="panel savings-overview" aria-labelledby="savings-overview-title">
+ <h2 id="savings-overview-title">Savings overview</h2>
+ <dl class="savings-summary">
+  <div class="savings-total"><dt>Total saved</dt><dd id="goal-primary-total">-</dd></div>
+  <div><dt>Combined target</dt><dd id="goal-secondary-total">-</dd></div>
+  <div><dt>Still to save</dt><dd id="goal-tertiary-total">-</dd></div>
+ </dl>
+ <div class="savings-progress-heading"><span>Overall goal progress</span><strong id="savings-percent">—</strong></div>
+ <progress id="savings-meter" max="100" value="0" aria-label="Overall savings progress"></progress>
+ <div class="savings-month"><span>Contributions this month</span><strong id="savings-month-total">-</strong></div>
+ <button class="primary savings-add" type="button" id="savings-add" aria-expanded="false" aria-controls="savings-contribution-panel">+ Add savings</button>
+ <section id="savings-contribution-panel" hidden aria-label="Record savings contribution">
+  <form id="savings-contribution-form" class="goal-form">
+   <div><label for="savings-goal-select">Savings goal</label><select id="savings-goal-select" required></select></div>
+   <div><label for="savings-add-amount">Contribution amount</label><input id="savings-add-amount" type="number" inputmode="decimal" min="0.01" step="0.01" required></div>
+   <div class="goal-form-actions"><button class="primary" type="submit">Record contribution</button><button type="button" id="savings-close">Cancel</button></div>
+  </form>
+ </section>
+</section>
+<section class="panel savings-create" aria-labelledby="goal-form-title">
+<details id="savings-create-details"><summary>+ Create a new savings goal</summary>
 <h2 id="goal-form-title">Create a saving goal</h2>
 <p class="goal-help">Enter the amount you want to save and any money you've already set aside. Amounts are in your chosen budget currency.</p>
 <form id="goal-form" class="goal-form">
@@ -42,12 +57,13 @@ button{cursor:pointer;font-weight:650}
 <div><label for="goal-date">Target date (optional)</label><input id="goal-date" type="date"></div>
 <div class="goal-form-actions"><button class="primary" id="goal-save" type="submit">Add goal</button><button id="goal-cancel" type="button" hidden>Cancel edit</button></div>
 </form>
-<p class="goal-message" id="goal-message" role="status"></p>
+</details>
 </section>
+<p class="goal-message savings-feedback" id="goal-message" role="status" aria-live="polite"></p>
 <section class="panel" aria-labelledby="goal-list-title">
-<h2 id="goal-list-title">Your savings goals</h2>
+<h2 id="goal-list-title">Your savings buckets</h2>
 <p class="goal-help">Record contributions here to update savings progress only. These do not change your income, expenses or dashboard balance.</p>
-<p id="goal-empty" class="goal-empty">No savings goals yet. Create one above to start tracking progress.</p>
+<p id="goal-empty" class="goal-empty">No savings goals yet. Create your first bucket above to start tracking progress.</p>
 <div id="goal-list" class="goal-list"></div>
 </section>
 </main>
