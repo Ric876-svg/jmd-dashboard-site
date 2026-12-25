@@ -823,3 +823,96 @@
   .budget-home .progress-tab-list::before,.budget-home .progress-tab-list button,.budget-home .progress-ring-fill,.budget-home .progress-detail progress::-webkit-progress-value{transition:none}
   .budget-home .progress-tab-panel:not([hidden]){animation:none}
 }
+
+/* Keep iOS native date/month controls inside the available content width.
+   Explicit appearance and border-box sizing prevent intrinsic WebKit width
+   from expanding the viewport or its grid/flex parents. The picker type and
+   native date selection remain intact. */
+@media screen and (max-width:600px), screen and (pointer:coarse), screen and (hover:none) {
+  body:is(.budget-home,.budget-subpage) {max-inline-size:100%;overflow-x:clip}
+  body:is(.budget-home,.budget-subpage) :is(input[type="date"],input[type="month"]) {
+    -webkit-appearance:none;
+    appearance:none;
+    display:block;
+    box-sizing:border-box;
+    min-width:0;
+    min-inline-size:0;
+    width:100%;
+    inline-size:100%;
+    max-width:100%;
+    max-inline-size:100%;
+    margin:0;
+    text-align:left;
+    font-size:1rem;
+  }
+  body:is(.budget-home,.budget-subpage) :is(input[type="date"],input[type="month"])::-webkit-date-and-time-value {
+    display:block;
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    margin:0;
+    padding:0;
+    text-align:left;
+  }
+  .budget-home .header-tools #budget-month {
+    -webkit-appearance:none;
+    appearance:none;
+    width:100%;
+    inline-size:100%;
+    max-width:100%;
+    max-inline-size:100%;
+    min-width:0;
+    min-inline-size:0;
+    margin:0;
+  }
+  .budget-subpage #limits-month {
+    max-width:min(240px,100%);
+    max-inline-size:min(240px,100%);
+  }
+  .budget-settings #pay-anchor {
+    max-width:min(420px,100%);
+    max-inline-size:min(420px,100%);
+  }
+  body:is(.budget-home,.budget-subpage) :is(.header-tools,.header-tools>div,.bill-toolbar,.bill-toolbar>div,.pay-fields>label,#expense-form>div,#bill-form>div) {
+    min-width:0;
+    min-inline-size:0;
+    max-width:100%;
+  }
+}
+@media screen and (max-width:600px) {
+  .budget-subpage #limits-month {
+    width:100%;
+    inline-size:100%;
+    max-width:100%;
+    max-inline-size:100%;
+  }
+}
+
+/* A balanced first row: peer cards share width, height and visual rhythm.
+   Keep the single-column mobile layout and natural card heights. */
+@media screen and (min-width:861px) {
+  .budget-home .insights {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .budget-home .insights :is(.donut-panel,.planning-overview) {
+    align-self:stretch;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+  .budget-home .donut-layout {
+    flex:1;
+    align-content:center;
+  }
+  .budget-home .planning-overview .progress-tab-panel {
+    flex:1;
+    grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+    align-content:center;
+    gap:16px;
+  }
+  .budget-home .planning-overview .progress-ring {
+    width:min(100%,168px);
+    justify-self:center;
+  }
+}
