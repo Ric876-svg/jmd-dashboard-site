@@ -429,3 +429,37 @@
     line-height:1.25;
   }
 }
+
+/* iOS uses an intrinsic native date/time control width even inside forms.
+   Size it explicitly as a border box (the picker remains type=date/month). */
+@media screen and (max-width:600px), screen and (pointer:coarse), screen and (hover:none) {
+  :is(.budget-settings #pay-anchor, .budget-paydays input[type=date], .budget-paydays input[type=month], .budget-home #expense-date) {
+    -webkit-appearance:none;
+    appearance:none;
+    display:block;
+    box-sizing:border-box;
+    width:100%;
+    inline-size:100%;
+    min-width:0;
+    min-inline-size:0;
+    max-width:100%;
+    max-inline-size:100%;
+    margin:0;
+    text-align:left;
+    font-size:1rem;
+  }
+  .budget-settings #pay-anchor {
+    max-width:min(100%,420px);
+    max-inline-size:min(100%,420px);
+  }
+  :is(.budget-settings #pay-anchor, .budget-paydays input[type=date], .budget-paydays input[type=month], .budget-home #expense-date)::-webkit-date-and-time-value {
+    min-width:0;
+    max-width:100%;
+    margin:0;
+    text-align:left;
+  }
+  .budget-paydays :is(.pay-fields > label,.pay-month), .budget-home #expense-form > div {
+    min-width:0;
+    max-width:100%;
+  }
+}
