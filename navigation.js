@@ -31,7 +31,7 @@
     if(page.file===currentPage)link.setAttribute('aria-current','page');
     return link;
   }
-  const nav=document.createElement('nav');nav.className='budget-nav grouped-nav';nav.dataset.brand=(window.BudgetCurrency?.getBase?.()||'JMD')+' / SPENDING';nav.setAttribute('aria-label','Spending dashboard navigation');
+  const nav=document.createElement('nav');nav.className='budget-nav grouped-nav';nav.dataset.brand='J';nav.setAttribute('aria-label','Spending dashboard navigation');
   const inner=document.createElement('div');inner.className='budget-nav-inner';
   const quick=document.createElement('button');quick.type='button';quick.className='nav-quick-add';quick.setAttribute('aria-label','Quick add expense');quick.setAttribute('aria-haspopup','dialog');
   const quickDesktop=document.createElement('span');quickDesktop.className='desktop-label';quickDesktop.textContent='Add expense';
