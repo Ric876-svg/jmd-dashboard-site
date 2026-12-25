@@ -606,6 +606,20 @@
             </div>
           </div>
         </section>
+      <section class="panel target-trend-panel" aria-labelledby="target-trend-title">
+        <div class="target-trend-heading">
+          <div><h2 id="target-trend-title">Spending vs target</h2><p class="chart-sub">Six months through your selected budget month</p></div>
+          <div class="target-trend-filter"><label for="target-trend-category">Category</label><select id="target-trend-category"><option value="all">All targeted categories</option><option>Food</option><option>Transport</option><option>Bills</option><option>Debt</option><option>Personal</option><option>Other</option></select></div>
+        </div>
+        <p class="muted target-trend-note" id="target-trend-note">Only categories with a target set are included. Months without targets are left blank.</p>
+        <p class="chart-sub chart-rate-note" data-chart-currency-note hidden aria-live="polite"></p>
+        <div class="target-trend-legend" id="target-trend-legend" hidden><span><i aria-hidden="true" class="target-line actual"></i>Logged spending</span><span><i aria-hidden="true" class="target-line planned"></i>Budget target</span><span id="target-trend-currency"></span></div>
+        <p id="target-trend-empty" class="muted" role="status">Set a spending target to see the comparison. <a href="./limits.html">Manage targets</a></p>
+        <div class="target-trend-canvas" id="target-trend-plot" hidden><canvas id="target-trend-chart" role="img" aria-describedby="target-trend-note target-trend-status" aria-label="Six-month spending versus targets line chart"></canvas></div>
+        <p id="target-trend-status" class="muted target-trend-status" role="status"></p>
+        <details id="target-trend-details" hidden><summary>View chart values</summary><div class="target-trend-table"><table><caption id="target-trend-caption">Six-month comparison</caption><thead><tr><th scope="col">Month</th><th scope="col">Logged</th><th scope="col">Target</th></tr></thead><tbody id="target-trend-rows"></tbody></table></div></details>
+      </section>
+
       <section class="panel planning-overview" aria-labelledby="planning-progress-title">
   <div class="chart-heading"><h2 id="planning-progress-title">Your progress</h2><span class="chart-sub">Bills this month · goals overall</span></div>
   <div class="planning-progress-row"><div><a href="./bills.html">Bills paid</a><span id="plan-bills-label">Not set</span></div><progress id="plan-bills-progress" max="100" value="0" aria-label="Scheduled bills paid this month"></progress></div>
@@ -1095,8 +1109,9 @@
     </script>
     <script type="module" src="./limit-summary.js"></script>
     <script src="./planning-overview.js" defer></script>
+    <script src="./vendor/chart.umd.min.js" defer></script>
+    <script src="./target-trend.js" defer></script>
     <script src="./navigation.js" defer></script>
-    <script type="module" src="./copy-budget.js"></script>
     <script type="module" src="./expense-filters.js"></script>
 
 
